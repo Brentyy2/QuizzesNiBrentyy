@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brenty's Quizzes 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0c;--surface:#1a1915;--surface2:#242218;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);--gold:#c9a84c;--gold-light:#e8c97a;--gold-dim:rgba(201,168,76,.15);--text:#f0ece2;--text-muted:#8a8679;--text-dim:#5a5750;--correct:#4a9e72;--correct-bg:rgba(74,158,114,.12);--wrong:#c0543a;--wrong-bg:rgba(192,84,58,.12);--radius:10px;--radius-lg:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.65}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(15,14,12,.92);backdrop-filter:blur(12px);border-bottom:.5px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topbar-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;color:var(--gold-light);letter-spacing:.02em;white-space:nowrap}
+.progress-wrap{flex:1;max-width:360px}
+.progress-track{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease;width:0%}
+.progress-label{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:right}
+.main{max-width:780px;margin:0 auto;padding:32px 20px 80px}
+.hero{text-align:center;padding:48px 0 40px;border-bottom:.5px solid var(--border);margin-bottom:32px}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,38px);font-weight:600;line-height:1.2;color:var(--text);margin-bottom:12px}
+.hero p{color:var(--text-muted);font-size:14px;font-weight:300}
+.shuffle-note{display:inline-block;margin-top:12px;font-size:12px;color:var(--gold);border:.5px solid var(--gold-dim);border-radius:20px;padding:4px 14px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center}
+.stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:500;color:var(--text);line-height:1}
+.stat-val.gold{color:var(--gold-light)}.stat-val.green{color:var(--correct)}.stat-val.red{color:var(--wrong)}
+.stat-lbl{font-size:11px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter-pill{padding:6px 16px;border:.5px solid var(--border2);border-radius:20px;background:transparent;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.filter-pill:hover{color:var(--text);border-color:var(--gold)}
+.filter-pill.active{background:var(--gold-dim);color:var(--gold-light);border-color:var(--gold)}
+.q-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:28px 28px 24px;margin-bottom:16px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.q-num{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.q-status{font-size:12px;color:var(--text-muted)}
+.topic-badge{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);border:.5px solid var(--border);border-radius:4px;padding:2px 8px;margin-bottom:12px}
+.q-text{font-size:16px;font-weight:400;color:var(--text);margin-bottom:22px;line-height:1.7}
+.choices{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.choice{display:flex;align-items:flex-start;gap:12px;background:var(--surface2);border:.5px solid var(--border);border-radius:var(--radius);padding:13px 16px;cursor:pointer;text-align:left;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:14px;transition:all .18s;width:100%}
+.choice:hover:not(:disabled){border-color:var(--gold);color:var(--text);background:var(--gold-dim)}
+.choice.reveal{background:var(--correct-bg);border-color:var(--correct);color:var(--correct)}
+.choice.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong)}
+.choice-letter{font-family:'Playfair Display',serif;font-size:13px;font-weight:500;color:var(--gold);min-width:18px;margin-top:1px}
+.choice.reveal .choice-letter{color:var(--correct)}.choice.wrong .choice-letter{color:var(--wrong)}
+.exp-panel{border-radius:var(--radius);overflow:hidden;display:none;margin-top:4px}
+.exp-panel.show{display:block}
+.exp-answer{background:rgba(201,168,76,.06);border:.5px solid rgba(201,168,76,.25);border-radius:var(--radius);padding:14px 16px;font-size:13.5px;color:var(--text-muted);line-height:1.7;margin-bottom:12px}
+.exp-answer strong{color:var(--gold-light)}
+.exp-choices-title{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px}
+.exp-choices{display:flex;flex-direction:column;gap:6px}
+.exp-choice{display:flex;gap:10px;background:var(--surface2);border:.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text-muted);line-height:1.6}
+.exp-choice.correct-choice{border-color:rgba(74,158,114,.4);background:rgba(74,158,114,.06)}
+.exp-choice-lbl{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;min-width:20px;color:var(--text-dim)}
+.exp-choice.correct-choice .exp-choice-lbl{color:var(--correct)}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.nav-btn{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--radius);padding:10px 22px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold-light)}
+.nav-counter{font-family:'Playfair Display',serif;font-size:18px;color:var(--text-dim)}
+#result-screen{display:none;background:var(--surface);border:.5px solid var(--gold);border-radius:var(--radius-lg);padding:40px;text-align:center;margin-top:32px}
+.r-score{font-family:'Playfair Display',serif;font-size:56px;font-weight:600;color:var(--gold-light);line-height:1;margin-bottom:10px}
+.r-msg{font-size:15px;color:var(--text-muted);margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto}
+.r-stats{display:flex;gap:16px;justify-content:center;margin-bottom:28px}
+.r-stat{text-align:center}
+.r-stat-val{font-family:'Playfair Display',serif;font-size:28px}
+.r-stat-lbl{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+.restart-btn{background:var(--gold-dim);border:.5px solid var(--gold);border-radius:var(--radius);padding:12px 32px;color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;margin:6px}
+.restart-btn:hover{background:rgba(201,168,76,.25)}
+.empty-state{text-align:center;color:var(--text-dim);padding:60px 0;font-size:15px}
+</style>
+</head>
+
+<!--eto ang linya ng, wala lang, trip ko lang-->
+
+<body>
+<div class="topbar">
+  <span class="topbar-title">ENG-101 Lesson 1 Quiz</span>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+    <div class="progress-label" id="prog-label">0 of 100 answered</div>
+  </div>
+</div>
+
+ <a href="4.html" style="position:fixed;bottom:28px;right:28px;padding:14px 26px;background:#1a1915;border:1px solid #c9a84c;color:#e8c97a;font:600 15px system-ui;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.4);transition:all .25s ease;z-index:999;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 22px rgba(201,168,76,0.35)';this.style.background='#242218'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.4)';this.style.background='#1a1915'">Next Quiz →</a>
+  <a href="2.html" style="position:fixed;bottom:28px;left:28px;padding:14px 26px;background:#1a1915;border:1px solid #c9a84c;color:#e8c97a;font:600 15px system-ui;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.4);transition:all .25s ease;z-index:999;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 22px rgba(201,168,76,0.35)';this.style.background='#242218'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.4)';this.style.background='#1a1915'">← Previous</a>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-eyebrow">ENG-101 · Module 1, 2 &amp; 5 · Practice Test</div>
+    <h1>The Meaning of Language, Theories of Development &amp; Language and Gender</h1>
+    <p>100 questions covering every concept, theorist, function, and framework from the course material. Questions and choices are reshuffled on every refresh.</p>
+    <div class="shuffle-note">🔀 Randomized on every load</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val green" id="s-correct">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat-card"><div class="stat-val red" id="s-wrong">0</div><div class="stat-lbl">Incorrect</div></div>
+    <div class="stat-card"><div class="stat-val gold" id="s-remain">100</div><div class="stat-lbl">Remaining</div></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-pill active" onclick="setFilter('all',this)">All (100)</button>
+    <button class="filter-pill" onclick="setFilter('unanswered',this)">Unanswered</button>
+    <button class="filter-pill" onclick="setFilter('correct',this)">Correct</button>
+    <button class="filter-pill" onclick="setFilter('wrong',this)">Incorrect</button>
+  </div>
+
+  <div id="quiz-body"></div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="navigate(-1)">← Previous</button>
+    <span class="nav-counter" id="nav-counter">1 / 100</span>
+    <button class="nav-btn" onclick="navigate(1)">Next →</button>
+  </div>
+
+  <div id="result-screen">
+    <div class="r-score" id="r-score">—</div>
+    <div class="r-msg" id="r-msg"></div>
+    <div class="r-stats">
+      <div class="r-stat"><div class="r-stat-val" style="color:var(--correct)" id="r-correct">—</div><div class="r-stat-lbl">Correct</div></div>
+      <div class="r-stat"><div class="r-stat-val" style="color:var(--wrong)" id="r-wrong">—</div><div class="r-stat-lbl">Incorrect</div></div>
+    </div>
+    <button class="restart-btn" onclick="restart(false)">Restart (Same Order)</button>
+    <button class="restart-btn" onclick="restart(true)">Reshuffle &amp; Restart</button>
+  </div>
+</div>
+
+<script>
+// ─── RAW QUESTION BANK ───────────────────────────────────────────────────────
+// Each item: { t, q, c: [correct, wrong, wrong, wrong], ae, ce: [for correct, wrong, wrong, wrong] }
+// c[0] is ALWAYS the correct answer. Shuffling happens at runtime.
+
+const BANK = [
+  // ══ PART 1: THE MEANING OF LANGUAGE ══
+  {
+    t:"Language — Definition & Power",
+    q:"Language is described as simultaneously a formal system AND a living social practice. Which statement best captures why BOTH dimensions are necessary?",
+    c:["Because language only works when shared conventions (system) meet actual human interaction (social practice)","Because formal grammar is more important than social use in everyday life","Because language is primarily biological and secondarily cultural","Because social practice alone, without rules, is sufficient for full communication"],
+    ae:"Neither definition is complete on its own: the <strong>system</strong> provides the shared code, while <strong>social practice</strong> is what animates it in real human life. Strip away either and communication breaks down.",
+    ce:["Correct — both the rule system and the social dimension are co-necessary for language to function.","Incorrect — the material specifically states neither definition is complete on its own; neither dominates.","Incorrect — language is cultural and social, not primarily biological in this framework.","Incorrect — without a shared rule system, social utterances would be unintelligible."]
+  },
+  {
+    t:"Language — Five Key Aspects",
+    q:"The SYMBOLIC aspect of language explains why speakers of different languages use completely different words for the same objects. This is because symbols are:",
+    c:["Stand-ins agreed upon by a community with no natural resemblance to what they represent","Physically shaped to resemble the objects they name","Biologically inherited patterns encoded in the brain","Directly derived from the sounds objects make in nature"],
+    ae:"Symbols are <strong>community agreements</strong> — not motivated by resemblance, biology, or sound. That is precisely why 'dog,' 'perro,' and 'aso' all refer to the same animal.",
+    ce:["Correct — symbolic meaning rests on shared convention, not inherent resemblance.","Incorrect — that would describe iconic signs (Peirce), not linguistic symbols.","Incorrect — language symbols are culturally transmitted, not biologically encoded per se.","Incorrect — that would be onomatopoeia, a marginal exception rather than the rule."]
+  },
+  {
+    t:"Language — Five Key Aspects",
+    q:"A linguist notes that new slang terms emerge every decade and old words fall out of use. Which key aspect of language does this BEST illustrate?",
+    c:["Dynamic — language evolves continuously with society","Systematic — rules reorganize the vocabulary","Cultural — the lexicon encodes cultural heritage","Social — language bonds shift across generations"],
+    ae:"The <strong>dynamic</strong> aspect holds that language is not frozen — it changes as society changes. New words entering and old words fading is the paradigm case.",
+    ce:["Correct — dynamism is precisely about ongoing change tracking societal and cultural shifts.","Incorrect — the systematic aspect is about rule-governed structure, not lexical change.","Incorrect — the cultural aspect concerns encoding values and heritage, not the rate of vocabulary change.","Incorrect — the social aspect concerns interaction and community bonds, not lexical turnover."]
+  },
+  {
+    t:"Language — Five Key Aspects",
+    q:"Which aspect of language explains why no language exists outside of a human group that uses it together?",
+    c:["Social","Symbolic","Dynamic","Cultural"],
+    ae:"The <strong>social</strong> aspect explicitly states that language exists between people — its primary purpose is to create and maintain social bonds within communities.",
+    ce:["Correct — the social aspect grounds language in communal interaction.","Incorrect — symbolic refers to the conventional, non-natural nature of the sign.","Incorrect — dynamic refers to language change over time.","Incorrect — cultural refers to the encoding of values and heritage, not the communal necessity of language."]
+  },
+  {
+    t:"Language — Five Key Aspects",
+    q:"When a community's language transmits its values, beliefs, customs, and heritage across generations, which key aspect is at work?",
+    c:["Cultural","Social","Systematic","Symbolic"],
+    ae:"The <strong>cultural</strong> aspect holds that every language encodes and transmits cultural identity — speaking a language is participating in and perpetuating a cultural tradition.",
+    ce:["Correct — the cultural aspect is specifically about encoding and transmitting cultural values and heritage.","Incorrect — the social aspect is about interpersonal interaction and community bonds, not intergenerational heritage transmission.","Incorrect — the systematic aspect is about rule-governed structure.","Incorrect — symbolic refers to the conventional sign-meaning relationship."]
+  },
+  // ══ CHARACTERISTICS ══
+  {
+    t:"Language — Six Characteristics",
+    q:"The word 'tree' does not look like, sound like, or logically point to an actual tree. This is the defining feature of which characteristic of language?",
+    c:["Arbitrariness","Productivity","Displacement","Duality of Patterning"],
+    ae:"<strong>Arbitrariness</strong> is the absence of any natural or logical link between a word and its referent. The connection is purely conventional — a human-made agreement.",
+    ce:["Correct — arbitrariness means the word-thing connection is conventional, not natural.","Incorrect — productivity is about the unlimited generativity of language.","Incorrect — displacement is about referring to absent or non-existent things.","Incorrect — duality of patterning is about the two-level architecture of sounds and meaning."]
+  },
+  {
+    t:"Language — Six Characteristics",
+    q:"A speaker produces a sentence that has never been uttered by any human being in history, yet every listener understands it perfectly. Which characteristic makes this possible?",
+    c:["Productivity","Arbitrariness","Cultural Transmission","Structure"],
+    ae:"<strong>Productivity</strong> is the generative capacity of language: using a finite vocabulary and finite rules, speakers can create and understand an unlimited number of novel sentences.",
+    ce:["Correct — productivity (generativity) is precisely this open-ended creative capacity.","Incorrect — arbitrariness is about the unmotivated form-meaning link, not generativity.","Incorrect — cultural transmission is about how language is passed on socially, not about sentence creation.","Incorrect — structure provides the grammar enabling productivity, but 'structure' alone does not name the unlimited generative capacity."]
+  },
+  {
+    t:"Language — Six Characteristics",
+    q:"A historian writes about the fall of Rome, and a novelist writes about a dragon in a world that never existed. Both are exploiting which characteristic of language?",
+    c:["Displacement","Productivity","Duality of Patterning","Cultural Transmission"],
+    ae:"<strong>Displacement</strong> frees language from the present moment — speakers can refer to the past, future, distant places, imaginary scenarios, and things that do not exist.",
+    ce:["Correct — displacement allows reference beyond the immediate here-and-now.","Incorrect — productivity is about generating novel sentences, not about temporal or spatial reference beyond the present.","Incorrect — duality of patterning is the two-level sound/meaning architecture.","Incorrect — cultural transmission is about social learning of language, not about displaced reference."]
+  },
+  {
+    t:"Language — Six Characteristics",
+    q:"The sounds /k/, /æ/, and /t/ are individually meaningless, but combined they form the word 'cat,' which carries meaning. This two-tier organization is called:",
+    c:["Duality of Patterning","Productivity","Arbitrariness","Structure"],
+    ae:"<strong>Duality of Patterning</strong>: Level 1 = meaningless phonemes; Level 2 = meaningful morphemes and words. This two-tier system allows a small sound inventory to generate a massive vocabulary.",
+    ce:["Correct — duality of patterning is the two-level architecture of meaningless sounds combining into meaningful units.","Incorrect — productivity is unlimited sentence generation, not the two-level architecture.","Incorrect — arbitrariness is about the unmotivated word-referent connection.","Incorrect — structure refers to the grammatical rules that organize language, not specifically the two-tier sound/meaning distinction."]
+  },
+  {
+    t:"Language — Six Characteristics",
+    q:"A child born in the Philippines who is adopted at birth and raised in Germany will speak German, not Filipino, as their native language. This demonstrates which characteristic?",
+    c:["Cultural Transmission","Arbitrariness","Displacement","Productivity"],
+    ae:"<strong>Cultural Transmission</strong>: language is NOT genetically inherited — it is acquired through social immersion and cultural exposure. The child speaks whatever language their environment provides.",
+    ce:["Correct — cultural transmission means language is socially learned, not biologically passed down.","Incorrect — arbitrariness is about the unmotivated form-meaning link.","Incorrect — displacement is about reference beyond the immediate present.","Incorrect — productivity is about unlimited sentence generation."]
+  },
+  // ══ BRANCHES OF LANGUAGE STUDY ══
+  {
+    t:"Branches of Language Study",
+    q:"A researcher studies how the tongue, lips, and vocal cords work together to produce the sound /p/. This work falls under:",
+    c:["Phonetics","Morphology","Syntax","Pragmatics"],
+    ae:"<strong>Phonetics</strong> is the study of the physical production, acoustic transmission, and perception of speech sounds — exactly what this researcher is doing.",
+    ce:["Correct — phonetics covers the physical mechanics of sound production.","Incorrect — morphology studies word structure and word formation.","Incorrect — syntax studies sentence structure and word order rules.","Incorrect — pragmatics studies how context shapes meaning in use."]
+  },
+  {
+    t:"Branches of Language Study",
+    q:"A linguist analyzes how the suffix '-ed' attaches to verb roots to signal past tense in English. This is a question of:",
+    c:["Morphology","Phonology","Syntax","Semantics"],
+    ae:"<strong>Morphology</strong> studies word structure — how morphemes (prefixes, suffixes, roots) combine to build words and encode grammatical meanings like tense, number, and possession.",
+    ce:["Correct — morphology is the study of how words are built from smaller meaningful units.","Incorrect — phonology studies how sounds function and contrast within a language.","Incorrect — syntax studies how words are arranged into sentences.","Incorrect — semantics studies meaning at the word, phrase, and sentence level."]
+  },
+  {
+    t:"Branches of Language Study",
+    q:"Which branch of linguistics asks: in what order must words be arranged for a sentence to be grammatical?",
+    c:["Syntax","Semantics","Lexicon","Morphology"],
+    ae:"<strong>Syntax</strong> is the study of sentence structure — the rules governing word order, clause structure, and how words combine into grammatical sentences.",
+    ce:["Correct — syntax is about sentence structure and word order rules.","Incorrect — semantics is about the meaning of words, phrases, and sentences, not their arrangement.","Incorrect — the lexicon is the vocabulary inventory of a language.","Incorrect — morphology is about internal word structure, not sentence structure."]
+  },
+  {
+    t:"Branches of Language Study",
+    q:"A researcher asks: what is the logical, context-independent meaning of the sentence 'The bank was steep'? This question belongs to:",
+    c:["Semantics","Pragmatics","Phonology","Syntax"],
+    ae:"<strong>Semantics</strong> studies meaning at the level of words, phrases, and sentences, independent of context. 'Bank' is ambiguous in semantics (financial institution vs. riverbank) — context resolution is pragmatics.",
+    ce:["Correct — semantics handles context-independent propositional meaning.","Incorrect — pragmatics handles how context resolves meaning in actual use.","Incorrect — phonology studies sound systems, not meaning.","Incorrect — syntax studies structural arrangement, not meaning."]
+  },
+  {
+    t:"Branches of Language Study",
+    q:"Someone says 'Can you pass the salt?' — literally a yes/no question, but understood as a request. The study of how context and speaker intent shape this interpretation is called:",
+    c:["Pragmatics","Semantics","Syntax","Morphology"],
+    ae:"<strong>Pragmatics</strong> studies meaning in use — how context, speaker intention, and shared knowledge determine how utterances are interpreted beyond their literal meaning.",
+    ce:["Correct — pragmatics is precisely the study of meaning in real communicative contexts.","Incorrect — semantics handles the literal, context-independent meaning ('Can you pass the salt?' = a question about ability).","Incorrect — syntax handles sentence structure, not contextual interpretation.","Incorrect — morphology handles word structure."]
+  },
+  {
+    t:"Branches of Language Study",
+    q:"The total vocabulary of a language — all words and set expressions available to its speakers — is technically called the language's:",
+    c:["Lexicon","Grammar","Phonology","Syntax"],
+    ae:"The <strong>lexicon</strong> is the internal dictionary of a language — all words with their stored pronunciation, grammatical category, and meaning.",
+    ce:["Correct — lexicon is the technical term for a language's full vocabulary inventory.","Incorrect — grammar refers to the system of rules organizing the language.","Incorrect — phonology is the study of the sound system, not the vocabulary.","Incorrect — syntax is the study of sentence structure."]
+  },
+  // ══ CHANNELS OF LANGUAGE ══
+  {
+    t:"Channels of Communication",
+    q:"Sign languages like ASL are sometimes mistakenly called 'simplified codes' for spoken language. Why is this characterization incorrect?",
+    c:["Sign languages are complete, independent linguistic systems with their own grammar and full expressive capacity","Sign languages are derived directly from spoken language and share its grammar","Sign languages can only express concrete, visible concepts","Sign languages require a spoken language foundation to function"],
+    ae:"ASL and other sign languages are <strong>fully autonomous linguistic systems</strong> — not codes or translations of spoken language. They have their own grammar, vocabulary, and can express anything spoken languages can.",
+    ce:["Correct — sign languages are independent, complete language systems.","Incorrect — sign languages are not derived from spoken languages; they evolved independently within Deaf communities.","Incorrect — sign languages can express abstract, hypothetical, and emotional content just as richly as spoken languages.","Incorrect — sign languages need no spoken language foundation; they are self-sufficient."]
+  },
+  {
+    t:"Channels of Communication",
+    q:"Which channel of language allows communication to cross distances, survive across time, and reach audiences the speaker will never meet?",
+    c:["Written language","Spoken language","Sign language","Non-verbal communication"],
+    ae:"<strong>Written language</strong> decouples communication from the immediate moment — it persists, travels, and reaches audiences far beyond the speaker's presence.",
+    ce:["Correct — writing's permanence and spatial independence are its defining communicative advantages.","Incorrect — spoken language operates in real time and is ephemeral without recording technology.","Incorrect — sign language operates in real time and requires co-presence (or video recording).","Incorrect — non-verbal communication operates in immediate physical interaction."]
+  },
+  {
+    t:"Channels of Communication",
+    q:"Body movements, gestures, facial expressions, and physical proximity convey meaning alongside language in every interaction. This is called:",
+    c:["Non-verbal communication","Phatic communication","Sign language","Pragmatic signaling"],
+    ae:"<strong>Non-verbal communication</strong> conveys meaning through the body — without words — adding layers of emphasis, emotion, and social signal to every interaction.",
+    ce:["Correct — non-verbal communication is meaning conveyed through body, gesture, and expression.","Incorrect — phatic communication is a function of language (maintaining social contact) — it is verbal.","Incorrect — sign language is a full language system, not simply gesture.","Incorrect — pragmatic signaling is not a standard technical term for this concept."]
+  },
+  // ══ EVOLUTION OF LANGUAGE ══
+  {
+    t:"Evolution of Language",
+    q:"Approximately 5,000 years ago, humans began developing writing systems. According to the material, what was the most transformative effect of this development?",
+    c:["It decoupled communication from the immediate moment, allowing knowledge to accumulate across generations","It replaced spoken language as the primary medium of communication","It eliminated the need for non-verbal communication","It created the first grammar rules for human language"],
+    ae:"Writing's revolution was <strong>temporal</strong>: it freed knowledge from the moment of speaking, allowing it to accumulate, spread, and persist — making civilization as we know it possible.",
+    ce:["Correct — the key transformation was decoupling communication from the immediate present.","Incorrect — spoken language remains the primary and universal form; writing supplemented it.","Incorrect — non-verbal communication remains active alongside written and spoken language.","Incorrect — grammar rules existed in spoken language long before writing."]
+  },
+  // ══ JAKOBSON'S FUNCTIONS ══
+  {
+    t:"Jakobson — Functions of Language",
+    q:"In Jakobson's model, which component of the communication act corresponds to the REFERENTIAL function?",
+    c:["Context","Code","Contact","Addresser"],
+    ae:"The <strong>referential function</strong> is oriented toward the <strong>context</strong> — the situation, topic, or reality being referred to. It is the most information-dense function.",
+    ce:["Correct — referential language focuses on the context/topic being described.","Incorrect — the code is what the metalinguistic function is oriented toward.","Incorrect — contact is what the phatic function is oriented toward.","Incorrect — the addresser is what the emotive/expressive function is oriented toward."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"A speaker exclaims 'Wow, that's incredible!' primarily expressing their own emotional reaction. Jakobson would classify this as:",
+    c:["Emotive / Expressive function","Referential function","Conative function","Phatic function"],
+    ae:"The <strong>emotive/expressive function</strong> centers on the <strong>addresser</strong> — the speaker's feelings, attitudes, and inner state. Exclamations of feeling are its paradigm case.",
+    ce:["Correct — emotive language is speaker-centered, expressing inner feeling.","Incorrect — referential language describes external reality, not the speaker's internal state.","Incorrect — conative language is aimed at influencing the listener's behavior.","Incorrect — phatic language maintains social contact, not expresses emotion."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"'Please close the door.' This sentence is primarily oriented toward which component in Jakobson's model?",
+    c:["Addressee","Addresser","Message","Context"],
+    ae:"The <strong>conative function</strong> is oriented toward the <strong>addressee</strong> — it aims to influence, direct, or command the listener. Imperatives and requests are its hallmark.",
+    ce:["Correct — conative language focuses on the receiver/addressee.","Incorrect — the addresser is the focus of emotive/expressive language.","Incorrect — the message itself is the focus of the poetic function.","Incorrect — the context is the focus of the referential function."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"Someone stops mid-conversation and says: 'When I say bark, I mean the sound the dog makes, not the tree surface.' This illustrates:",
+    c:["Metalinguistic function","Phatic function","Referential function","Poetic function"],
+    ae:"The <strong>metalinguistic function</strong> uses language to talk about and clarify the language code itself — oriented toward the <strong>code</strong>. Defining or disambiguating terms is its core activity.",
+    ce:["Correct — metalinguistic language clarifies the code being used.","Incorrect — phatic language maintains social contact, not clarifies terminology.","Incorrect — referential language describes external reality, not the language code.","Incorrect — poetic language focuses on the aesthetic form of the message."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"'Hi, how are you?' said upon passing a colleague in the hallway — with neither party expecting a detailed answer — primarily serves which function?",
+    c:["Phatic function","Referential function","Emotive function","Conative function"],
+    ae:"The <strong>phatic function</strong> maintains or opens the social channel. The content is irrelevant — what matters is the act of social connection. Greetings and pleasantries are phatic.",
+    ce:["Correct — phatic language is channel-maintenance speech, not information-conveying.","Incorrect — referential language transmits factual content about the world.","Incorrect — emotive language expresses the speaker's internal feeling.","Incorrect — conative language aims to direct the listener's behavior."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"A poem uses repetition of sounds and rhythm as part of its meaning, drawing attention to the language itself. This foregrounds which of Jakobson's functions?",
+    c:["Poetic function","Referential function","Phatic function","Metalinguistic function"],
+    ae:"The <strong>poetic function</strong> is oriented toward the <strong>message</strong> itself — the text draws attention to its own form (sound, rhythm, pattern). This function dominates in poetry and literary language.",
+    ce:["Correct — the poetic function foregrounds the aesthetic form of the message.","Incorrect — referential language conveys content about the external world.","Incorrect — phatic language maintains social contact.","Incorrect — metalinguistic language discusses the code, not the message's aesthetic properties."]
+  },
+  {
+    t:"Jakobson — Functions of Language",
+    q:"Jakobson's key observation was that language in real life rarely serves only ONE function at a time. What is the most accurate way to describe multi-functional utterances?",
+    c:["One function is dominant while others co-occur simultaneously","Each utterance must be assigned to one and only one function","Functions operate sequentially, not simultaneously","Only literary language combines multiple functions"],
+    ae:"Jakobson's model shows functions <strong>overlap and co-occur</strong>. A political speech can be referential, conative, AND emotive simultaneously — what matters is identifying which function is <strong>dominant</strong>.",
+    ce:["Correct — functions co-occur but one typically dominates in any given communicative moment.","Incorrect — this contradicts Jakobson's explicit observation about multi-functionality.","Incorrect — functions blend simultaneously, not in sequence.","Incorrect — everyday speech also combines functions; multi-functionality is universal, not limited to literature."]
+  },
+  // ══ LEECH'S FUNCTIONS ══
+  {
+    t:"Leech — Functions of Language",
+    q:"Geoffrey Leech's DIRECTIVE function most closely parallels which of Jakobson's functions?",
+    c:["Conative","Phatic","Referential","Metalinguistic"],
+    ae:"Both <strong>directive</strong> (Leech) and <strong>conative</strong> (Jakobson) describe language aimed at influencing or directing the listener's actions. The parallel is explicit in the course comparison table.",
+    ce:["Correct — directive and conative both describe listener-directed, behavior-influencing language.","Incorrect — Leech's phatic function parallels Jakobson's phatic function, not the directive.","Incorrect — Leech's informational function parallels Jakobson's referential function.","Incorrect — Jakobson's metalinguistic function has no direct equivalent in Leech's five-function model."]
+  },
+  {
+    t:"Leech — Functions of Language",
+    q:"'The golden sun dipped below the horizon, casting a warm glow across the sky.' This sentence best exemplifies Leech's:",
+    c:["Aesthetic function","Informational function","Expressive function","Directive function"],
+    ae:"Leech's <strong>aesthetic function</strong> is language used to create beauty, art, or a pleasing effect. The imagery and literary quality of this sentence are its defining features.",
+    ce:["Correct — aesthetic language appeals to the reader's sense of beauty through imagery and literary quality.","Incorrect — informational language transmits facts and data, not imagery.","Incorrect — expressive language communicates the speaker's personal feelings, not artistic imagery.","Incorrect — directive language guides or commands — the opposite of what this sentence does."]
+  },
+  {
+    t:"Leech — Functions of Language",
+    q:"Which of Leech's five functions does NOT have a direct equivalent in Jakobson's six-function model?",
+    c:["None — Leech's model is Jakobson's minus the metalinguistic function","Aesthetic — Jakobson has no aesthetic function","Expressive — Jakobson has no expressive function","Phatic — Jakobson has no phatic function"],
+    ae:"It is the <strong>reverse</strong>: Jakobson has a <strong>metalinguistic function</strong> that Leech does not list separately. All five of Leech's functions have parallels in Jakobson's six — but Jakobson's metalinguistic is absent from Leech.",
+    ce:["Correct — Leech's model covers the same ground as Jakobson's but omits the metalinguistic as a separate function.","Incorrect — Leech's aesthetic maps directly onto Jakobson's poetic function.","Incorrect — Leech's expressive maps onto Jakobson's emotive/expressive function.","Incorrect — both models include a phatic function."]
+  },
+  {
+    t:"Leech — Functions of Language",
+    q:"An advertisement uses beautiful visual language and aspirational imagery alongside a call to action. Which combination of Leech's functions is MOST operative?",
+    c:["Aesthetic + Directive","Informational + Expressive","Phatic + Informational","Expressive + Phatic"],
+    ae:"Advertising classically blends <strong>aesthetic</strong> (beautiful, appealing imagery and language) with <strong>directive</strong> (influence the viewer to buy). The material specifically names this combination.",
+    ce:["Correct — advertisements typically blend aesthetic appeal with a directive purpose.","Incorrect — while ads contain some information, the dominant blend is aesthetic + directive.","Incorrect — phatic and informational functions describe different communicative goals not central to advertising.","Incorrect — expressive + phatic misses the central directive (buy this) and aesthetic (appeal to beauty) combination."]
+  },
+  // ══ VYGOTSKY ══
+  {
+    t:"Theory — Vygotsky",
+    q:"Vygotsky's Zone of Proximal Development (ZPD) is defined as:",
+    c:["The gap between what a learner can do independently and what they can accomplish with guidance","The full range of knowledge a learner already possesses","The stage at which abstract reasoning becomes possible","The emotional barrier that prevents language acquisition under stress"],
+    ae:"The <strong>ZPD</strong> is the developmental sweet spot — the distance between <strong>independent ability</strong> and <strong>guided potential</strong>. This is where learning actually takes place.",
+    ce:["Correct — the ZPD is defined as the gap between solo and assisted performance.","Incorrect — what a learner already knows independently is BELOW the ZPD, not within it.","Incorrect — abstract reasoning is Piaget's Formal Operational stage, not Vygotsky's ZPD.","Incorrect — the emotional barrier blocking acquisition is Krashen's Affective Filter, not the ZPD."]
+  },
+  {
+    t:"Theory — Vygotsky",
+    q:"Scaffolding, in Vygotsky's framework, is best characterized as:",
+    c:["Temporary, tailored support that is gradually withdrawn as learner competence grows","Permanent instructional structure embedded in the curriculum","The innate language capacity all children bring to learning","The full body of knowledge a more knowledgeable person shares with a learner at once"],
+    ae:"Scaffolding is <strong>temporary by definition</strong> — like construction scaffolding, it enables building and is then removed. It is calibrated to the learner's ZPD and faded as independence develops.",
+    ce:["Correct — scaffolding is temporary, tailored, and progressively withdrawn.","Incorrect — permanent structures are the opposite of scaffolding's defining temporariness.","Incorrect — innate language capacity is Chomsky's LAD, not Vygotsky's scaffolding.","Incorrect — scaffolding is not about information dump but about guided, responsive support."]
+  },
+  {
+    t:"Theory — Vygotsky",
+    q:"Vygotsky argued that competence first appears in SOCIAL interaction before being internalized as individual ability. This is summarized in the principle:",
+    c:["The social becomes the individual","The individual constructs knowledge from the environment","Language is an innate biological endowment","Acquisition and learning are fundamentally separate processes"],
+    ae:"Vygotsky's <strong>general genetic law of cultural development</strong>: every higher function appears first on the social plane (between people), then on the psychological plane (within the individual). The social becomes the individual.",
+    ce:["Correct — Vygotsky's principle is that social interaction precedes and generates individual competence.","Incorrect — this describes Piaget's constructivism, where the individual actively builds knowledge through environmental interaction.","Incorrect — this is Chomsky's nativist claim.","Incorrect — this is Krashen's Acquisition-Learning Hypothesis."]
+  },
+  // ══ PIAGET ══
+  {
+    t:"Theory — Piaget",
+    q:"In Piaget's theory, language development is dependent on cognitive development. This means:",
+    c:["Children can only express linguistically what they have already mentally grasped","Language develops independently of thought and precedes cognitive growth","Cognitive development is driven primarily by social interaction","Children acquire language before they develop the cognitive structures to support it"],
+    ae:"Piaget's framework places <strong>cognitive development before language</strong>: thought provides the foundation that language then builds upon. A child cannot verbalize concepts they have not yet mentally constructed.",
+    ce:["Correct — Piaget sees cognition as the prerequisite for language, not the reverse.","Incorrect — Piaget explicitly argues language follows cognitive development, not the other way around.","Incorrect — social interaction as the driver is Vygotsky's position, not Piaget's.","Incorrect — Piaget's model says the opposite: cognitive development must precede the relevant language."]
+  },
+  {
+    t:"Theory — Piaget",
+    q:"A 6-year-old talks at a friend rather than genuinely exchanging ideas, unable to see the friend's perspective. Piaget would say this child is in which stage?",
+    c:["Preoperational Stage (Ages 2–7)","Sensorimotor Stage (Ages 0–2)","Concrete Operational Stage (Ages 7–11)","Formal Operational Stage (Ages 12+)"],
+    ae:"The <strong>Preoperational Stage</strong> is characterized by egocentric thinking — children struggle to take others' perspectives. Talking AT others rather than WITH them is the signature communicative marker.",
+    ce:["Correct — egocentrism and symbolic use of language characterize the Preoperational stage.","Incorrect — the Sensorimotor stage is the pre-linguistic phase (ages 0-2).","Incorrect — the Concrete Operational stage brings logical thinking and genuine two-way communication (ages 7-11).","Incorrect — the Formal Operational stage brings abstract reasoning (ages 12+)."]
+  },
+  {
+    t:"Theory — Piaget",
+    q:"Object permanence — the understanding that things continue to exist when out of sight — is the critical milestone of which Piagetian stage?",
+    c:["Sensorimotor Stage (Ages 0–2)","Preoperational Stage (Ages 2–7)","Concrete Operational Stage (Ages 7–11)","Formal Operational Stage (Ages 12+)"],
+    ae:"<strong>Object permanence</strong> develops at the end of the <strong>Sensorimotor stage</strong>, marking the beginning of internal mental representation — the cognitive prerequisite for language.",
+    ce:["Correct — object permanence is the key milestone of the Sensorimotor stage.","Incorrect — the Preoperational stage begins after object permanence; its hallmarks are symbolic play and egocentrism.","Incorrect — the Concrete Operational stage is marked by logical thinking about tangible realities.","Incorrect — the Formal Operational stage is marked by abstract reasoning."]
+  },
+  {
+    t:"Theory — Piaget",
+    q:"Teenagers can reason about hypothetical situations, engage with possibilities that do not yet exist, and debate abstract philosophical questions. Piaget locates this capacity in:",
+    c:["Formal Operational Stage (Ages 12+)","Concrete Operational Stage (Ages 7–11)","Preoperational Stage (Ages 2–7)","Sensorimotor Stage (Ages 0–2)"],
+    ae:"The <strong>Formal Operational stage</strong> brings abstract reasoning — the ability to think hypothetically, handle nuance, irony, and conceptual debate. This is when academic and philosophical language use becomes possible.",
+    ce:["Correct — abstract and hypothetical reasoning are the hallmarks of the Formal Operational stage.","Incorrect — the Concrete Operational stage handles logical thinking, but only about tangible, concrete realities.","Incorrect — the Preoperational stage is dominated by symbolic, egocentric thinking.","Incorrect — the Sensorimotor stage is pre-linguistic, pre-representational experience."]
+  },
+  // ══ CHOMSKY ══
+  {
+    t:"Theory — Chomsky",
+    q:"Chomsky's Universal Grammar (UG) proposes that all human languages share:",
+    c:["A common deep structural architecture built into human biology","Identical surface word orders and vocabularies","The same phoneme inventories","Identical grammatical categories across all known languages"],
+    ae:"<strong>Universal Grammar</strong> is the claim that all human languages, despite surface differences, share a <strong>common deep structural architecture</strong> that reflects a species-wide biological language faculty.",
+    ce:["Correct — UG is a claim about shared deep structure, not surface similarity.","Incorrect — surface word orders vary enormously across languages (SOV, SVO, VSO, etc.).","Incorrect — phoneme inventories differ dramatically across languages.","Incorrect — grammatical categories vary cross-linguistically; UG operates at a more abstract level."]
+  },
+  {
+    t:"Theory — Chomsky",
+    q:"Children produce forms like 'goed' (instead of 'went') and 'mouses' (instead of 'mice') even though no adult models these forms. Chomsky uses this to argue:",
+    c:["Children extract grammatical rules internally and overapply them — evidence against pure imitation","Children are imitating other children who also make the same errors","These errors prove children have no innate language capacity","Behaviorism correctly explains language acquisition through reinforcement"],
+    ae:"These <strong>overgeneralizations</strong> — applying a rule (past tense -ed, plural -s) beyond its correct domain — are internally generated, not imitated. This is powerful evidence for internal rule-extraction (LAD) over behaviorist imitation.",
+    ce:["Correct — systematic overgeneralization proves children are rule-extractors, not mere imitators.","Incorrect — no adult or peer models 'goed'; the form is internally generated.","Incorrect — on the contrary, systematic rule-application proves the presence of an innate language capacity.","Incorrect — this is the behaviorist account Chomsky's evidence directly refutes."]
+  },
+  {
+    t:"Theory — Chomsky",
+    q:"The Language Acquisition Device (LAD) is Chomsky's term for:",
+    c:["An innate mental mechanism enabling children to extract grammatical rules from incomplete input","The external environment that provides language input to developing children","The set of reinforcement schedules that shape language behavior","The cultural tradition through which language is passed from generation to generation"],
+    ae:"The <strong>LAD</strong> is an <strong>innate biological mechanism</strong> — not an environmental or social tool — that pre-equips children to detect and extract the grammatical rules of any human language from the imperfect input they receive.",
+    ce:["Correct — the LAD is an innate, biological language-extraction mechanism.","Incorrect — the input environment is external; the LAD is the internal capacity that processes it.","Incorrect — reinforcement schedules are Skinner's behaviorist apparatus, which Chomsky critiqued.","Incorrect — cultural transmission is how language is passed on socially; the LAD is the internal biological readiness to receive it."]
+  },
+  // ══ KRASHEN ══
+  {
+    t:"Theory — Krashen",
+    q:"Krashen's most fundamental distinction is between ACQUISITION and LEARNING. Which statement correctly captures this distinction?",
+    c:["Acquisition is unconscious and natural; learning is conscious and formal","Acquisition happens in classrooms; learning happens through immersion","Learning leads to fluency; acquisition leads to formal accuracy","Both are equally effective routes to communicative competence"],
+    ae:"<strong>Acquisition</strong> is the unconscious, natural process (like a child picking up their first language). <strong>Learning</strong> is the conscious, formal study of rules. Krashen argues real fluency comes from acquisition, not learning.",
+    ce:["Correct — unconscious/natural vs. conscious/formal is the defining distinction.","Incorrect — it is the reverse: immersion produces acquisition; classrooms typically produce learning.","Incorrect — Krashen argues acquisition leads to fluency; formal learning produces rule knowledge that feeds the monitor.","Incorrect — Krashen explicitly argues learning does NOT automatically transfer to the acquired system."]
+  },
+  {
+    t:"Theory — Krashen",
+    q:"Krashen's Natural Order Hypothesis states that grammatical structures are acquired:",
+    c:["In a predictable, consistent sequence regardless of the order they are taught","In exactly the order they are presented in class","Randomly, with no predictable pattern across learners","At the same pace for all learners regardless of environment"],
+    ae:"The <strong>Natural Order Hypothesis</strong>: certain structures are reliably acquired early, others later — and this sequence is consistent across learners regardless of classroom teaching order.",
+    ce:["Correct — the natural acquisition order is predictable and consistent, independent of instruction order.","Incorrect — teaching order and acquisition order are independent; teaching first does not equal acquiring first.","Incorrect — the hypothesis asserts a predictable, non-random order.","Incorrect — pace of acquisition varies with environment; the ORDER is what is consistent."]
+  },
+  {
+    t:"Theory — Krashen",
+    q:"A language learner self-corrects every sentence before speaking, to the point where conversations become labored and communication is disrupted. Krashen would classify this learner as a:",
+    c:["Monitor Overuser","Monitor Underuser","Optimal Monitor User","Natural Acquirer"],
+    ae:"A <strong>monitor overuser</strong> applies the conscious internal editor so constantly that fluency is sacrificed. Optimal users deploy the monitor selectively; underusers ignore it entirely.",
+    ce:["Correct — compulsive self-correction that disrupts communication defines overuse of the monitor.","Incorrect — a monitor underuser communicates freely but without any attention to error correction.","Incorrect — an optimal user deploys the monitor strategically without disrupting fluency.","Incorrect — 'natural acquirer' is not one of Krashen's three monitor-user categories."]
+  },
+  {
+    t:"Theory — Krashen",
+    q:"Krashen's Input Hypothesis (i+1) specifies that the most effective language input is:",
+    c:["Slightly beyond the learner's current competence — comprehensible but challenging","Exactly at the learner's current level — no challenge, full comprehension","Far above the learner's current level — maximum exposure to advanced input","Below the learner's current level — to build confidence before advancing"],
+    ae:"<strong>i+1</strong>: the sweet spot where input is <strong>comprehensible</strong> (not too hard) but <strong>slightly ahead</strong> of current competence (not too easy). This balance enables acquisition; input at level produces no growth; input far above causes shutdown.",
+    ce:["Correct — i+1 is the comprehensible-but-slightly-challenging input zone.","Incorrect — input at exactly the current level provides no growth opportunity.","Incorrect — far-above input causes shutdown and overwhelm, not accelerated acquisition.","Incorrect — below-level input fails to challenge the learner and produces no forward movement."]
+  },
+  {
+    t:"Theory — Krashen",
+    q:"A learner feels anxious, self-conscious, and threatened in their language class. According to Krashen's Affective Filter Hypothesis, this will most likely:",
+    c:["Raise the affective filter and block acquisition even when comprehensible input is present","Lower the affective filter and accelerate acquisition through challenge","Have no effect on acquisition — only input quality matters","Increase monitor use and therefore increase accuracy"],
+    ae:"A <strong>high affective filter</strong> — caused by anxiety, threat, or self-consciousness — blocks comprehensible input from being acquired. Emotional safety lowers the filter and allows acquisition to flow.",
+    ce:["Correct — stress and anxiety raise the affective filter, blocking acquisition.","Incorrect — challenge and threat are opposite: threat raises the filter; positive challenge in a safe environment does not.","Incorrect — the affective filter specifically shows emotional state DOES affect acquisition, independent of input quality.","Incorrect — monitor use is a separate hypothesis; a high affective filter blocks acquisition, it does not redirect to monitoring."]
+  },
+  // ══ SAPIR-WHORF ══
+  {
+    t:"Theory — Sapir-Whorf",
+    q:"The STRONG version of the Sapir-Whorf Hypothesis — linguistic determinism — claims that:",
+    c:["Language completely determines thought; what cannot be expressed cannot be thought","Language influences habitual thought patterns without fully determining them","All languages have the same deep cognitive structure","Thought develops independently of and prior to language"],
+    ae:"<strong>Linguistic determinism</strong> (strong version) is the radical claim that language <em>determines</em> thought — speakers are cognitively imprisoned within their language's categories. This strong form is now largely rejected by scholars.",
+    ce:["Correct — determinism is the strong claim that language fully determines thought.","Incorrect — this is the WEAK version: linguistic relativity. It says language influences, not determines.","Incorrect — this is a Chomskyan UG claim, not the Sapir-Whorf hypothesis.","Incorrect — thought developing prior to language contradicts the Sapir-Whorf hypothesis and aligns more with Piaget."]
+  },
+  {
+    t:"Theory — Sapir-Whorf",
+    q:"Tagalog distinguishes grammatically between TAYO (inclusive 'we' — includes the addressee) and KAMI (exclusive 'we' — excludes the addressee). English uses only 'we' for both. This example illustrates:",
+    c:["How different languages encode social relationships differently — supporting linguistic relativity","That Tagalog is grammatically superior to English","That English speakers cannot understand the inclusive/exclusive distinction conceptually","That all languages are identical at the deep structural level"],
+    ae:"The tayo/kami distinction shows that different languages <strong>grammatically encode different social categories</strong> — a concrete illustration of linguistic relativity (weak Sapir-Whorf): grammar shapes what must be marked.",
+    ce:["Correct — this is a textbook example of linguistic relativity: grammatical structures differ and encode different social realities.","Incorrect — linguistic relativity does not imply a hierarchy of languages; both are equally complex.","Incorrect — English speakers can understand the distinction conceptually, even if their grammar does not require marking it.","Incorrect — Chomsky's UG holds deep structural universality, but this example shows surface grammatical difference — the course uses it to illustrate Sapir-Whorf, not UG."]
+  },
+  {
+    t:"Theory — Sapir-Whorf",
+    q:"Tagalog encodes time through aspect and time words (e.g., 'bukas' for tomorrow) rather than a dedicated future tense marker. This example from the course material is used to illustrate:",
+    c:["That languages encode temporal relationships differently — consistent with linguistic relativity","That Tagalog speakers cannot think about the future","That English grammar is the universal template for tense","That aspect and tense are equivalent in all languages"],
+    ae:"The Tagalog tense example shows that <strong>grammatical time-encoding varies across languages</strong> — one does not need a future tense marker to communicate future time effectively. This supports linguistic relativity.",
+    ce:["Correct — different grammatical strategies for encoding time illustrate how languages vary in their structural categories.","Incorrect — Tagalog speakers communicate about the future fluently; linguistic relativity (weak version) does not claim otherwise.","Incorrect — English grammar is not a universal standard; the example highlights non-SAE temporal encoding.","Incorrect — aspect and tense are distinct grammatical categories; the point is that Tagalog uses aspect where English uses tense."]
+  },
+  // ══ LANGUAGE AND GENDER ══
+  {
+    t:"Language & Gender — Linguistic Anthropology",
+    q:"Linguistic anthropology is defined in the material as:",
+    c:["The branch of anthropology that examines how language functions within and shapes human societies and cultures","The biological study of the evolution of the human vocal tract","The formal analysis of grammatical structures in endangered languages","The computational modeling of language patterns in large text corpora"],
+    ae:"<strong>Linguistic anthropology</strong> investigates how language use reflects, reinforces, and sometimes challenges the social structures — including gender hierarchies — of the communities that use it.",
+    ce:["Correct — linguistic anthropology studies the relationship between language and human social/cultural life.","Incorrect — the biological study of the vocal tract falls under phonetics and biological anthropology.","Incorrect — formal grammatical analysis of endangered languages is descriptive linguistics fieldwork.","Incorrect — computational text analysis is computational linguistics / corpus linguistics."]
+  },
+  {
+    t:"Language & Gender — Stereotypes",
+    q:"The semantic derogation of feminine terms refers to:",
+    c:["Female equivalents of neutral terms acquiring negative connotations that their male counterparts do not develop over time","Women deliberately using language to reinforce gender stereotypes","The grammatical marking of gender in romance languages","The use of gendered pronouns in academic writing"],
+    ae:"<strong>Semantic derogation</strong>: over time, feminine equivalents of originally neutral terms pick up negative, pejorative, or trivializing connotations that the masculine forms avoid — a linguistic trace of gender hierarchy.",
+    ce:["Correct — semantic derogation is the asymmetric drift of feminine terms toward negative connotation.","Incorrect — semantic derogation is a historical process in the language system, not a deliberate individual strategy.","Incorrect — grammatical gender marking is a morphosyntactic category, not semantic derogation.","Incorrect — pronoun usage in academic writing is a gender-fair language issue, not semantic derogation."]
+  },
+  {
+    t:"Language & Gender — Stereotypes",
+    q:"Which of the following is cited as an example of an asymmetrical title system that marks gender in language?",
+    c:["Women are marked as Miss or Mrs. based on marital status; men are simply Mr. in all cases","Women use more formal titles than men in professional settings","Men are more frequently addressed by first name than women","Academic titles always mark gender regardless of the holder's gender"],
+    ae:"The Miss/Mrs. vs. Mr. asymmetry is a textbook example: a woman's marital status is linguistically marked; a man's is not. This encodes a social assumption about women's identity being defined by relationship status.",
+    ce:["Correct — the Miss/Mrs./Mr. system marks women's marital status while leaving men unmarked.","Incorrect — the asymmetry is about marital status marking, not formality level.","Incorrect — first-name use is an interactional asymmetry related to power, but not the title system example given.","Incorrect — academic titles (Dr., Prof.) are gender-neutral; the asymmetry is in the Ms./Miss/Mrs./Mr. system."]
+  },
+  {
+    t:"Language & Gender — Linguistic Bias",
+    q:"Linguistic bias is defined in the material as:",
+    c:["Systematic patterns in language that disadvantage, misrepresent, or render invisible certain groups of people","Individual speakers' conscious choice to use offensive language","The deliberate exclusion of women from academic discourse","The absence of any gender terms in a language"],
+    ae:"<strong>Linguistic bias</strong> refers to <strong>systemic</strong> — not necessarily intentional — patterns in language use that disadvantage or render invisible certain groups, including women.",
+    ce:["Correct — linguistic bias is systemic and can operate even without any individual's discriminatory intent.","Incorrect — linguistic bias is systemic, not only a matter of individual conscious choice.","Incorrect — deliberate exclusion from discourse is a social/institutional action; linguistic bias operates at the level of the language system itself.","Incorrect — the absence of gender terms describes some languages; linguistic bias refers to asymmetric treatment of genders within a language."]
+  },
+  {
+    t:"Language & Gender — Generic Masculine",
+    q:"Using 'he' or 'mankind' to refer to all people makes women linguistically invisible by reinforcing the assumption that:",
+    c:["The default or standard human is male","All professional roles are inherently masculine","Women and men use fundamentally different grammars","Gender is irrelevant to language use"],
+    ae:"The <strong>generic masculine</strong> encodes a default assumption: the unmarked, standard human is male. Women become the marked exception rather than equally represented in the linguistic default.",
+    ce:["Correct — the generic masculine encodes the assumption that maleness is the human default.","Incorrect — while it affects role representations, the core issue is the marking of maleness as the universal default.","Incorrect — men and women share the same grammar; linguistic bias is about how language represents them, not about different grammars.","Incorrect — the generic masculine is precisely evidence that gender IS linguistically relevant — encoded into default reference."]
+  },
+  {
+    t:"Language & Gender — Gender-Fair Language",
+    q:"Gender-fair language is best defined as:",
+    c:["Language that avoids assigning roles, characteristics, or assumptions based on gender when gender is irrelevant","Language that always specifies the gender of every person mentioned","Language that exclusively uses feminine pronouns to compensate for historical male dominance","Language that eliminates all reference to gender in all contexts"],
+    ae:"<strong>Gender-fair language</strong> does not mark gender when it is irrelevant — it allows concepts and roles to exist independently of gender assumptions. It does not eliminate gender from all contexts, only from contexts where gender is not pertinent.",
+    ce:["Correct — gender-fair language removes unnecessary gender marking without claiming gender is always irrelevant.","Incorrect — always specifying gender is the opposite of gender-fair language.","Incorrect — gender-fair language uses inclusive forms (they, humanity), not a reverse dominance of feminine forms.","Incorrect — gender-fair language omits gender when irrelevant, not universally."]
+  },
+  {
+    t:"Language & Gender — Gender-Fair Language",
+    q:"Which of the following is the gender-fair alternative to 'Businessman' according to the course material?",
+    c:["Businessperson","Business executive","Business individual","Business representative"],
+    ae:"The course's reference table gives <strong>Businessperson</strong> as the gender-fair alternative to Businessman — a direct replacement that removes the gendered suffix without altering the professional meaning.",
+    ce:["Correct — Businessperson is the direct gender-fair replacement listed in the course material.","Incorrect — while 'executive' might work in some contexts, the course specifically lists 'businessperson.'","Incorrect — 'business individual' is not a standard term or the listed alternative.","Incorrect — 'representative' is the alternative listed for 'Congressman,' not 'Businessman.'"]
+  },
+  {
+    t:"Language & Gender — Gender-Fair Language",
+    q:"The gender-fair alternative to 'man-made' listed in the course material is:",
+    c:["Artificial or Synthetic","Human-made","Constructed","Manufactured"],
+    ae:"The course reference table specifies <strong>Artificial or Synthetic</strong> as the gender-fair alternatives to 'man-made' — removing the gendered prefix while preserving the meaning.",
+    ce:["Correct — the course explicitly lists Artificial or Synthetic as the alternatives.","Incorrect — 'human-made' is a reasonable gender-fair alternative but is not the term listed in the course table.","Incorrect — 'constructed' is not the listed alternative.","Incorrect — 'manufactured' is not the listed alternative."]
+  },
+  {
+    t:"Language & Gender — Gender-Fair Language",
+    q:"The strategy of using PARALLEL STRUCTURES in gender-fair language means:",
+    c:["Giving equivalent weight, order, and formality to references to all genders","Using only gender-neutral pronouns at all times","Listing women before men in all written contexts","Avoiding all occupational titles that have gendered roots"],
+    ae:"<strong>Parallel structure</strong> means treating references to all genders with equal weight, formality, and order — avoiding patterns like 'men and their wives' (which subordinates women by role).",
+    ce:["Correct — parallel structure is about equivalence in how genders are referenced, not about a single fixed order.","Incorrect — while gender-neutral pronouns are another strategy, parallel structure is specifically about equivalent treatment in reference.","Incorrect — a fixed order (women first) would itself impose an asymmetry rather than achieve parallelism.","Incorrect — avoiding gendered occupational titles is a separate strategy (using gender-neutral terms)."]
+  },
+  {
+    t:"Language & Gender — Grammatical Gender",
+    q:"Research has shown that the grammatical gender assigned to a noun (as in Spanish niño/niña) can subtly influence the mental associations speakers attach to the referent. This finding is cited as an instance of:",
+    c:["The Sapir-Whorf principle: grammatical categories shape habitual thought","Universal Grammar: all languages share deep structural properties","Leech's aesthetic function: language creates meaning beyond information","Krashen's Input Hypothesis: grammar exposure drives acquisition"],
+    ae:"The course explicitly names this finding as a <strong>concrete instance of the Sapir-Whorf principle</strong>: grammatical gender categories shape the mental associations speakers form — habitual thought influenced by linguistic structure.",
+    ce:["Correct — the course directly invokes Sapir-Whorf to explain this finding about grammatical gender and cognition.","Incorrect — UG concerns shared deep structural properties, not the influence of grammatical gender on mental associations.","Incorrect — Leech's aesthetic function is about language creating beauty, not about grammatical gender effects on cognition.","Incorrect — Krashen's Input Hypothesis is about what kind of language input drives acquisition, not about grammatical gender effects on thought."]
+  },
+  {
+    t:"Language & Gender — Gender Bias in Media",
+    q:"Gendered framing in media refers to:",
+    c:["Describing women primarily in terms of appearance and family roles while describing men in terms of professional achievement","The exclusive use of masculine pronouns in news reporting","The deliberate exclusion of female journalists from newsrooms","The grammatical marking of gender in all media language"],
+    ae:"<strong>Gendered framing</strong> is the pattern where women are described through appearance, family, and emotion while men are described through competence and achievement — a systematic representational asymmetry.",
+    ce:["Correct — gendered framing is this specific asymmetry in how women and men are described in media.","Incorrect — pronoun use is a related issue but not the definition of gendered framing.","Incorrect — exclusion from newsrooms is an institutional/social issue, not a definition of linguistic gendered framing.","Incorrect — grammatical gender marking is a linguistic structure issue, not the definition of gendered framing."]
+  },
+  {
+    t:"Language & Gender — Social Power",
+    q:"The material's conclusion that language is 'never politically neutral' means:",
+    c:["Every word choice, grammatical convention, and communicative norm is embedded in a social world shaped by history, power, and cultural assumptions","Only political speeches carry political meaning","Neutral language exists but is difficult to achieve","Grammar is politically determined by governments"],
+    ae:"The course's conclusion is that language is <strong>inherently embedded in power and history</strong>. Every linguistic choice — however routine — reflects and reinforces (or can challenge) social structures.",
+    ce:["Correct — all language use is embedded in social and power contexts; neutrality is an illusion.","Incorrect — all language, not just political speeches, carries political/social dimensions.","Incorrect — the claim is that neutral language does not exist, not that it is merely difficult.","Incorrect — the claim is sociocultural, not about government determination of grammar."]
+  },
+  // ══ MORE SYNTHESIS / TRICKY QUESTIONS ══
+  {
+    t:"Jakobson — Communication Components",
+    q:"In Jakobson's model, the ADDRESSER is:",
+    c:["The person who sends the message — the speaker or writer","The person who receives the message — the listener or reader","The shared language system used in communication","The physical or psychological channel keeping communication open"],
+    ae:"The <strong>addresser</strong> is the sender — the speaker or writer. The <strong>addressee</strong> is the receiver. The shared language system is the <strong>code</strong>. The channel is the <strong>contact</strong>.",
+    ce:["Correct — the addresser is the sender/speaker/writer.","Incorrect — this describes the addressee (receiver).","Incorrect — this describes the code (shared language system).","Incorrect — this describes the contact (channel)."]
+  },
+  {
+    t:"Language — Definition",
+    q:"Which TWO definitions of language are described as complementary and inseparable in the material?",
+    c:["Language as a system of communication AND language as a social tool","Language as a biological endowment AND language as a cognitive map","Language as speech AND language as writing","Language as syntax AND language as semantics"],
+    ae:"The course presents language as <strong>both a structured communication system AND a social tool</strong> — and explicitly states that neither definition is complete on its own. They must be taken together.",
+    ce:["Correct — the two complementary definitions are formal system (communication) and social practice (social tool).","Incorrect — biological endowment is Chomsky's framework; cognitive map is not one of the two definitions given.","Incorrect — speech and writing are channels, not the two definitional dimensions discussed.","Incorrect — syntax and semantics are branches of linguistic analysis, not the two definitional perspectives."]
+  },
+  {
+    t:"Krashen — Five Hypotheses",
+    q:"Krashen identifies THREE types of monitor users. Which combination is CORRECT?",
+    c:["Underuser, Optimal User, Overuser","Passive user, Active user, Hyper-user","Non-user, Typical user, Compulsive user","Acquirer, Learner, Mixed user"],
+    ae:"Krashen's three monitor types are: <strong>Underuser</strong> (no monitoring), <strong>Optimal User</strong> (strategic monitoring), and <strong>Overuser</strong> (compulsive monitoring that disrupts fluency).",
+    ce:["Correct — the three monitor user types are Underuser, Optimal User, and Overuser.","Incorrect — passive/active/hyper are not Krashen's terms.","Incorrect — non/typical/compulsive are approximations but not the actual terminology.","Incorrect — acquirer/learner/mixed are not the monitor-user categories (those relate to the Acquisition-Learning Hypothesis)."]
+  },
+  {
+    t:"Language — Branches",
+    q:"Phonetics and Phonology are related but distinct. The distinction is that:",
+    c:["Phonetics covers the physical production and transmission of sounds; phonology covers how sounds function and contrast within a specific language","Phonetics is theoretical; phonology is applied","Phonetics studies written sounds; phonology studies spoken sounds","Phonetics covers all sounds; phonology covers only vowels"],
+    ae:"<strong>Phonetics</strong> = physical mechanics (articulation, acoustics, perception of sounds). <strong>Phonology</strong> = the functional system of sounds within a particular language — which distinctions carry meaning.",
+    ce:["Correct — phonetics is about the physical reality of sounds; phonology is about their functional role in a language system.","Incorrect — neither is purely theoretical or applied; the distinction is about level of analysis.","Incorrect — both phonetics and phonology study spoken sounds; writing is studied by graphemics.","Incorrect — both cover all speech sounds; phonology is not limited to vowels."]
+  },
+  {
+    t:"Language — Evolution",
+    q:"Which phase of the evolution of language is described as being when early humans developed the cognitive and physical apparatus for language, though the precise origins remain debated?",
+    c:["Phase 1 — Origins of Language","Phase 2 — Early Forms of Communication","Phase 3 — Development of Written Language","Phase 4 — Modern Communication Technologies"],
+    ae:"<strong>Phase 1 — Origins of Language</strong>: stretching back hundreds of thousands of years, this is when the uniquely human capacity for language began to emerge — though its exact origins are still debated.",
+    ce:["Correct — Phase 1 is the origins phase, the deepest and most debated.","Incorrect — Phase 2 involves early communicative signals (vocalizations, gestures) BEFORE fully developed language.","Incorrect — Phase 3 is the development of writing, approximately 5,000 years ago.","Incorrect — Phase 4 is modern communications technology (print, telecommunications, digital media)."]
+  },
+  {
+    t:"Theories — Comparison",
+    q:"Which theorist argues that language development follows cognitive development — NOT the reverse?",
+    c:["Jean Piaget","Lev Vygotsky","Noam Chomsky","Stephen Krashen"],
+    ae:"<strong>Piaget</strong> holds that cognitive development precedes and enables language development. Vygotsky argues the social (including language) drives cognitive development. Chomsky's LAD is innate. Krashen focuses on SLA.",
+    ce:["Correct — Piaget places cognitive development before language development.","Incorrect — Vygotsky argues social interaction (including language) drives cognitive development, not the reverse.","Incorrect — Chomsky's claim is about an innate language capacity, not a developmental sequence of cognition preceding language.","Incorrect — Krashen's framework is about second language acquisition conditions, not about first language and cognition sequencing."]
+  },
+  {
+    t:"Theories — Comparison",
+    q:"Which theorist is most associated with the claim that language acquisition is driven by COMPREHENSIBLE INPUT in emotionally safe environments?",
+    c:["Stephen Krashen","Lev Vygotsky","Jean Piaget","Noam Chomsky"],
+    ae:"<strong>Krashen's</strong> Input Hypothesis (i+1) and Affective Filter Hypothesis together make this claim: comprehensible input just beyond current competence, in a low-anxiety environment, drives acquisition.",
+    ce:["Correct — Krashen's hypotheses center on comprehensible input and low affective filter as the drivers of acquisition.","Incorrect — Vygotsky centers on social interaction and the ZPD, not specifically on comprehensible input as the mechanism.","Incorrect — Piaget centers on cognitive-stage development, not on input conditions for language acquisition.","Incorrect — Chomsky centers on the LAD and Universal Grammar, not on environmental input conditions."]
+  },
+  {
+    t:"Theories — Comparison",
+    q:"The theory most explicitly concerned with the SOCIAL origins of language development is:",
+    c:["Vygotsky's Social Interaction Theory","Piaget's Theory of Cognitive Development","Chomsky's Universal Grammar Theory","Sapir-Whorf Hypothesis"],
+    ae:"<strong>Vygotsky</strong> places social interaction at the absolute center of language development — language grows through interaction with more knowledgeable others and is internalized from the social plane.",
+    ce:["Correct — Vygotsky's entire framework centers on social interaction as the origin of language and cognition.","Incorrect — Piaget centers on individual cognitive construction through environmental interaction, not social interaction specifically.","Incorrect — Chomsky centers on biological innateness (LAD/UG), not social origin.","Incorrect — Sapir-Whorf is about how language structures shape thought, not about how language develops."]
+  },
+  {
+    t:"Jakobson vs. Leech",
+    q:"According to the course comparison table, which of Jakobson's functions is NOT represented in Leech's five-function model?",
+    c:["Metalinguistic","Phatic","Referential","Poetic"],
+    ae:"Leech's model parallels Jakobson's in five of six functions but does <strong>not list the metalinguistic function separately</strong>. All other Jakobsonian functions have Leechian equivalents.",
+    ce:["Correct — the metalinguistic function is unique to Jakobson's model; Leech does not list it separately.","Incorrect — both Jakobson and Leech include a Phatic function.","Incorrect — Jakobson's Referential function is paralleled by Leech's Informational function.","Incorrect — Jakobson's Poetic function is paralleled by Leech's Aesthetic function."]
+  },
+  {
+    t:"Language — Key Terms",
+    q:"The concept of i+1 was introduced by:",
+    c:["Stephen Krashen","Lev Vygotsky","Noam Chomsky","Jean Piaget"],
+    ae:"<strong>i+1</strong> is Krashen's Input Hypothesis formula — where 'i' is the learner's current competence and '+1' is the next level of challenge required for acquisition.",
+    ce:["Correct — i+1 is Krashen's signature concept from the Input Hypothesis.","Incorrect — Vygotsky's analogous concept is the ZPD (Zone of Proximal Development), not i+1.","Incorrect — Chomsky's key concepts are the LAD and Universal Grammar.","Incorrect — Piaget's framework centers on the four stages of cognitive development."]
+  },
+  {
+    t:"Language — Key Terms",
+    q:"The Monitor, in Krashen's framework, is best described as:",
+    c:["The internal conscious editor that checks language output against formally learned rules","The innate language acquisition device children bring to language learning","The emotional state that affects whether acquisition can occur","The zone between independent and assisted language performance"],
+    ae:"The <strong>Monitor</strong> is the <strong>conscious internal editor</strong> — the voice in the mind that applies formally learned rules to check and correct output. It is distinct from the acquired system.",
+    ce:["Correct — the Monitor is the conscious rule-checker operating on output.","Incorrect — the innate language acquisition device is Chomsky's LAD.","Incorrect — the emotional state affecting acquisition is the Affective Filter, not the Monitor.","Incorrect — the zone between independent and guided performance is Vygotsky's ZPD."]
+  },
+  {
+    t:"Language & Gender — Benefits of Gender-Fair Language",
+    q:"Which of the following is listed in the course material as a benefit of adopting gender-fair language?",
+    c:["Inclusivity — all people feel acknowledged and represented in communication","Increased grammatical complexity — language becomes richer","Reduced vocabulary — language becomes simpler and more accessible","Universality — all languages worldwide adopt the same terms"],
+    ae:"The course lists three interconnected benefits: <strong>Inclusivity</strong> (all people feel seen), <strong>Accuracy</strong> (language reflects social reality), and <strong>Social Change</strong> (shifting language shifts norms).",
+    ce:["Correct — inclusivity is explicitly listed as a benefit of gender-fair language.","Incorrect — gender-fair language does not increase grammatical complexity; it often simplifies (e.g., singular 'they').","Incorrect — gender-fair language replaces some terms but does not reduce vocabulary overall.","Incorrect — the benefits are described within the context of individual and institutional choices, not as a global linguistic standardization."]
+  },
+  {
+    t:"Theories — Overview",
+    q:"Which statement CORRECTLY matches a theorist to their field and central claim?",
+    c:["Stephen Krashen — Linguistics/SLA — Acquisition and learning are separate; comprehensible input drives acquisition","Jean Piaget — Linguistics — Language is innate and governed by Universal Grammar","Lev Vygotsky — Behaviorism — Language develops through reinforcement and imitation","Sapir and Whorf — Cognitive Science — Language acquisition is the result of operant conditioning"],
+    ae:"<strong>Krashen</strong> is correctly identified as a linguist/SLA scholar whose central claim is the acquisition-learning distinction and comprehensible input. All other options confuse theorists and claims.",
+    ce:["Correct — Krashen's field and central claim are accurately described.","Incorrect — Piaget is a developmental psychologist, not a linguist; his claim is that language follows cognitive development, not innateness.","Incorrect — Vygotsky is a sociocultural theorist, not a behaviorist; he centers on social interaction, not reinforcement.","Incorrect — Sapir and Whorf are anthropological linguists whose claim is linguistic relativity/determinism, not operant conditioning."]
+  },
+  {
+    t:"Language — Characteristics vs. Aspects",
+    q:"Which list contains ONLY the six CHARACTERISTICS of language (not the five aspects)?",
+    c:["Arbitrariness, Productivity, Displacement, Duality of Patterning, Cultural Transmission, Structure","Symbolic, Systematic, Dynamic, Social, Cultural, Productive","Arbitrariness, Productivity, Symbolic, Social, Cultural, Structure","Displacement, Dynamic, Duality of Patterning, Cultural, Phatic, Structure"],
+    ae:"The <strong>six characteristics</strong> are: Arbitrariness, Productivity, Displacement, Duality of Patterning, Cultural Transmission, Structure. The <strong>five aspects</strong> are: Symbolic, Systematic, Dynamic, Social, Cultural.",
+    ce:["Correct — this list contains exactly the six characteristics and no aspects.","Incorrect — Symbolic, Social, Cultural are aspects, not characteristics; Productive is not one of the six characteristics.","Incorrect — Symbolic and Social are aspects, not characteristics.","Incorrect — Dynamic and Cultural are aspects; Phatic is a language function, not a characteristic."]
+  },
+  {
+    t:"Language — Characteristics",
+    q:"Which characteristic distinguishes human language most decisively from animal communication systems — specifically by allowing reference to absent times, places, and things?",
+    c:["Displacement","Productivity","Duality of Patterning","Arbitrariness"],
+    ae:"<strong>Displacement</strong> is the capacity to communicate about things not present in the immediate environment — past, future, distant, hypothetical, or non-existent things. Animal communication systems are largely tied to the present moment.",
+    ce:["Correct — displacement is the characteristic that most clearly sets human language apart by enabling reference beyond the here-and-now.","Incorrect — productivity is about unlimited sentence generation, not specifically about temporal/spatial displacement.","Incorrect — duality of patterning is the two-level sound/meaning architecture.","Incorrect — arbitrariness is about the unmotivated form-meaning link."]
+  },
+  {
+    t:"Jakobson — Communication Model",
+    q:"Jakobson's model identifies six components of communication. Which pairing of component and function is CORRECT?",
+    c:["Contact → Phatic function","Message → Referential function","Addresser → Conative function","Code → Emotive function"],
+    ae:"<strong>Contact</strong> (the channel keeping communication open) corresponds to the <strong>Phatic function</strong> (maintaining the social channel). Message → Poetic; Addresser → Emotive; Addressee → Conative; Context → Referential; Code → Metalinguistic.",
+    ce:["Correct — Contact is the component corresponding to the Phatic function.","Incorrect — Message corresponds to the Poetic function, not the Referential.","Incorrect — the Addresser corresponds to the Emotive function, not the Conative.","Incorrect — the Code corresponds to the Metalinguistic function, not the Emotive."]
+  },
+  {
+    t:"Language & Gender — Strategies",
+    q:"Using SINGULAR 'THEY' instead of 'he' or 'she' to refer to a generic person is an example of which gender-fair language strategy?",
+    c:["Avoiding the generic masculine","Using parallel structures","Omitting gender when irrelevant","Using gender-neutral occupational titles"],
+    ae:"Using singular 'they' is the primary strategy for <strong>avoiding the generic masculine</strong> ('he') when referring to a person of unspecified gender — one of the four gender-fair strategies listed in the material.",
+    ce:["Correct — singular 'they' replaces the generic masculine 'he' and is the leading example of this strategy.","Incorrect — parallel structure is about giving equal weight to references to all genders.","Incorrect — omitting gender when irrelevant is about removing gender information entirely, not substituting a neutral pronoun.","Incorrect — gender-neutral occupational titles replace gendered role names (e.g., businessperson for businessman)."]
+  },
+  {
+    t:"Language — Spoken Language",
+    q:"Spoken language is described in the material as the oldest and most universal form of language. What characteristic best distinguishes it from written language?",
+    c:["It operates in real time and is deeply tied to social interaction, tone, and emotional expression","It allows communication to survive across time and reach distant audiences","It uses hand shapes and facial expressions to convey meaning","It requires a shared written code between sender and receiver"],
+    ae:"<strong>Spoken language</strong> is real-time, ephemeral, and socially embedded — deeply tied to interaction, tone, and emotional expression. Written language's strength is permanence and distance; spoken language's strength is immediacy and social richness.",
+    ce:["Correct — real-time operation and social/emotional richness are the defining features of spoken language.","Incorrect — surviving across time and reaching distant audiences describes written language.","Incorrect — hand shapes and facial expressions describe sign language.","Incorrect — written language requires a shared written code; spoken language requires a shared phonological code."]
+  },
+  {
+    t:"Language & Gender — Gender Bias",
+    q:"INTERACTIONAL ASYMMETRIES, as a form of linguistic bias, refers to:",
+    c:["Systematic patterns of who interrupts whom, who controls topics, and whose contributions are credited — reflecting broader power dynamics","The grammatical rule that one gender's speech is subordinate in sentence structure","The physical difference in vocal pitch between male and female speakers","The historical practice of excluding women from written communication"],
+    ae:"<strong>Interactional asymmetries</strong> are <strong>conversational power patterns</strong>: who interrupts, who controls topic shifts, whose ideas are attributed. These patterns are systematically gendered and reflect broader social power dynamics.",
+    ce:["Correct — interactional asymmetries are about conversational power patterns, not grammar or biology.","Incorrect — interactional asymmetry is a pragmatic/interactional concept, not a grammatical subordination rule.","Incorrect — vocal pitch is a biological/phonetic difference, not a form of linguistic bias as defined here.","Incorrect — exclusion from writing is a historical/social practice; interactional asymmetries are about live conversational dynamics."]
+  },
+  {
+    t:"Language — Five Aspects",
+    q:"The SYSTEMATIC aspect of language means that:",
+    c:["Rules govern how words are formed, sentences are constructed, and meaning is built — making communication coherent and predictable","Language is constantly changing and evolving with society","Language is shared between people and builds social bonds","Language encodes cultural values and transmits them across generations"],
+    ae:"The <strong>systematic</strong> aspect is about <strong>rule-governed structure</strong>: the grammar that ensures communication is coherent and predictable rather than chaotic.",
+    ce:["Correct — systematic refers to the rule-governed structure of language.","Incorrect — constant change and evolution describes the Dynamic aspect.","Incorrect — language being shared between people and building social bonds describes the Social aspect.","Incorrect — encoding and transmitting cultural values describes the Cultural aspect."]
+  },
+  {
+    t:"Theories — Sapir-Whorf",
+    q:"The WEAK version of the Sapir-Whorf Hypothesis — linguistic relativity — is described in the material as:",
+    c:["Language influences habitual thought patterns and perception without fully determining them","Language completely determines thought; non-expressible thoughts are impossible","All languages have identical cognitive structures at the deep level","Language has no effect on thought — cognition is universal and language-independent"],
+    ae:"<strong>Linguistic relativity</strong> (weak version): language <em>influences</em> habitual cognitive patterns — making certain ways of thinking more natural and automatic — without <em>determining</em> them. This nuanced version retains broad scholarly support.",
+    ce:["Correct — linguistic relativity is the moderate, influential version of the hypothesis.","Incorrect — complete determination is the strong version (linguistic determinism), now largely rejected.","Incorrect — identical deep cognitive structures is the Universal Grammar/cognitive universalism position.","Incorrect — complete independence of thought from language is the opposite of the Sapir-Whorf hypothesis."]
+  },
+  {
+    t:"Language — Channels",
+    q:"Which of the following correctly describes what distinguishes sign language from non-verbal communication?",
+    c:["Sign language is a complete, independent linguistic system with its own grammar; non-verbal communication adds meaning alongside language but is not language in the strict sense","Sign language and non-verbal communication are identical — both use gesture","Non-verbal communication is more grammatically complex than sign language","Sign language is a simplified version of the spoken language of its community"],
+    ae:"<strong>Sign language</strong> is a <strong>full linguistic system</strong> with grammar, vocabulary, and unlimited expressive capacity. <strong>Non-verbal communication</strong> (gesture, expression, posture) works alongside language but is not language itself — it lacks the structural complexity of a grammar.",
+    ce:["Correct — sign language is a full language; non-verbal communication is not, strictly speaking.","Incorrect — sign language has grammatical structure; non-verbal communication does not operate as a language system.","Incorrect — sign languages are linguistically complex, fully equivalent to spoken languages; non-verbal communication is not grammatically organized.","Incorrect — sign languages are NOT simplified codes of spoken languages; they are independent, autonomous systems."]
+  },
+  {
+    t:"Krashen — Acquisition vs. Learning",
+    q:"According to Krashen, what is transferred to the acquired system through formal learning of grammar rules?",
+    c:["Nothing — learning and acquisition remain separate; learned rules do not automatically transfer to acquired fluency","All learned rules eventually transfer to fluency through practice","Only phonological rules transfer; grammatical rules do not","Transfer happens automatically once the learner reaches a certain proficiency level"],
+    ae:"Krashen is explicit: <strong>learned knowledge does NOT automatically transfer</strong> to the acquired system. The two are distinct. Real fluency comes from acquisition, and the Monitor (learned rules) can only edit output, not generate fluent speech.",
+    ce:["Correct — Krashen explicitly claims learning and acquisition remain separate; no automatic transfer.","Incorrect — this contradicts Krashen's fundamental claim about the separation of acquisition and learning.","Incorrect — Krashen's separation applies to all learned knowledge, not just phonological rules.","Incorrect — proficiency level does not trigger transfer in Krashen's model; the systems remain separate."]
+  },
+  {
+    t:"Language — Functions in Real Life",
+    q:"'Let's grab coffee sometime.' The course material analyzes this sentence as primarily:",
+    c:["Phatic — social bonding with a mild conative element","Referential — making a factual proposal about a future event","Emotive — expressing the speaker's desire for coffee","Metalinguistic — discussing the social custom of coffee meetings"],
+    ae:"The course explicitly analyzes this as <strong>primarily phatic</strong> (social bonding) with a mild conative element. It is not a genuine informational proposal — it is a social ritual of connection.",
+    ce:["Correct — the course explicitly classifies this as primarily phatic, social bonding language.","Incorrect — it is not primarily conveying factual information; it is maintaining social contact.","Incorrect — it does not primarily express the speaker's internal emotional state.","Incorrect — it does not talk about the language code; it performs a social bonding function."]
+  },
+  {
+    t:"Language — Characteristics",
+    q:"Which characteristic of language explains why a child raised in ANY language community will acquire that community's language — and no other — as their native tongue?",
+    c:["Cultural Transmission — language is socially learned, not genetically inherited","Arbitrariness — the link between word and referent is conventional","Productivity — language generates novel sentences from finite means","Displacement — language allows reference beyond the immediate environment"],
+    ae:"<strong>Cultural Transmission</strong>: language is not in the DNA — it is acquired through social immersion. A child acquires whatever language their environment provides, proving that language transmission is social and cultural, not biological.",
+    ce:["Correct — cultural transmission is the characteristic that explains social (not genetic) language inheritance.","Incorrect — arbitrariness explains why different languages use different words, not why language is socially transmitted.","Incorrect — productivity is about unlimited sentence generation, not about how language is passed on.","Incorrect — displacement is about temporal/spatial reference beyond the present, not about transmission."]
+  },
+  {
+    t:"Piaget — Stages",
+    q:"In Piaget's Concrete Operational Stage (Ages 7–11), language becomes:",
+    c:["More organized, precise, and logical — reflecting the child's ability to think about concrete realities","More egocentric — the child talks at others rather than with them","Abstract and hypothetical — the child can discuss possibilities that do not exist","Pre-linguistic — the child is still developing the cognitive basis for language"],
+    ae:"In the <strong>Concrete Operational stage</strong>, logical thinking about tangible realities develops. Language becomes more <strong>organized, precise, and logical</strong> — children can express cause-and-effect and engage in genuine back-and-forth conversation.",
+    ce:["Correct — Concrete Operational language is organized, precise, and logically grounded in tangible reality.","Incorrect — egocentrism (talking AT rather than WITH) is the hallmark of the Preoperational stage.","Incorrect — abstract and hypothetical language is the hallmark of the Formal Operational stage.","Incorrect — pre-linguistic development describes the Sensorimotor stage (ages 0-2)."]
+  },
+  {
+    t:"Language & Gender — Context",
+    q:"The course states that gender-fair language is increasingly the expected norm in which specific contexts?",
+    c:["Professional, academic, and institutional contexts","Only literary and creative writing contexts","Only government and legal documents","Informal and conversational contexts exclusively"],
+    ae:"The material states that in <strong>formal, academic, and institutional contexts</strong>, gender-fair language is increasingly the expected norm — driven by professional standards and institutional policies.",
+    ce:["Correct — professional, academic, and institutional contexts are where gender-fair language is now the expected norm.","Incorrect — literary contexts are mentioned in the context of the aesthetic function, not as the primary domain of gender-fair language adoption.","Incorrect — government and legal documents are included in institutional contexts, but are not the exclusive domain.","Incorrect — informal and conversational contexts are where change is slowest; the norm-setting is happening in formal/institutional contexts."]
+  },
+  {
+    t:"Theories — Chomsky",
+    q:"Chomsky's argument AGAINST behaviorism focuses on children's production of forms like 'goed' and 'mouses.' The key point is that:",
+    c:["These forms are systematic overgeneralizations — the result of rule application, not imitation — proving internal rule-extraction","These forms prove children need explicit correction to acquire language","These forms show children randomly produce non-adult forms","These forms support Skinner's claim that language is learned through reinforcement of correct forms"],
+    ae:"'Goed' and 'mouses' are <strong>systematic overgeneralizations</strong>: children apply a correctly inferred rule (past tense = -ed; plural = -s) beyond its correct domain. No adult models these forms. This proves children are <strong>rule-extractors</strong>, not imitators.",
+    ce:["Correct — systematic overgeneralization proves internal rule-extraction, the cornerstone of Chomsky's anti-behaviorist argument.","Incorrect — Chomsky uses these forms to argue against the need for explicit correction, showing children self-generate rules.","Incorrect — the forms are not random; they are systematic products of rule application.","Incorrect — these forms are precisely what behaviorism cannot explain — no adult ever reinforces 'goed.'"]
+  },
+  {
+    t:"Language — Social Tool",
+    q:"The course describes language as 'the glue of social existence.' This metaphor captures which definition of language?",
+    c:["Language as a social tool — enabling interaction, coordination, relationship-building, and community participation","Language as a system of communication — a structured, rule-governed code","Language as a biological endowment — the innate capacity for grammar","Language as cultural heritage — the archive of a community's values"],
+    ae:"The 'glue of social existence' metaphor captures <strong>language as a social tool</strong> — its role in binding people together through interaction, coordination, and community participation.",
+    ce:["Correct — 'glue of social existence' is the metaphor used to describe language as a social tool.","Incorrect — the system-of-communication definition emphasizes the formal, structural rule-governed code, not the bonding metaphor.","Incorrect — biological endowment is Chomsky's framing; the course's social-tool definition is sociocultural.","Incorrect — cultural heritage is part of the cultural aspect; the 'glue' metaphor is specifically about social bonding."]
+  },
+  {
+    t:"Language — Duality of Patterning",
+    q:"The 'upper level' of duality of patterning consists of:",
+    c:["Morphemes and words — the units that carry meaning","Phonemes — individual sounds that are meaningless in isolation","Sentences — the units governed by syntactic rules","Letters — the visual representations of sounds"],
+    ae:"Duality of patterning has two levels: <strong>Level 1 (lower)</strong> = meaningless phonemes; <strong>Level 2 (upper)</strong> = morphemes and words that carry meaning. The upper level is where meaning emerges.",
+    ce:["Correct — the upper level is the meaningful level: morphemes and words.","Incorrect — phonemes are the lower level — meaningless in isolation.","Incorrect — sentences are a further level of syntactic organization beyond the basic duality of meaningless sounds and meaningful units.","Incorrect — letters are orthographic (written) representations; duality of patterning is a property of spoken language."]
+  },
+  {
+    t:"Krashen — Affective Filter",
+    q:"According to Krashen, a NON-THREATENING environment lowers the affective filter. This means:",
+    c:["Comprehensible input can be acquired freely — the psychological barrier is removed","The learner stops using the monitor entirely","The learner advances faster through Piaget's cognitive stages","The ZPD automatically expands to include new grammatical structures"],
+    ae:"When the affective filter is <strong>lowered</strong> (safe, supportive environment), comprehensible input is no longer blocked — it can enter the acquired system freely. The psychological barrier is removed and acquisition flows.",
+    ce:["Correct — a low affective filter means the input channel is open and acquisition can proceed.","Incorrect — monitor use is a separate hypothesis; the affective filter does not control monitor deployment.","Incorrect — Piaget's cognitive stages are maturational, not affected by the affective filter.","Incorrect — the ZPD is Vygotsky's concept; it does not interact with Krashen's affective filter in this framework."]
+  },
+  {
+    t:"Jakobson — Functions",
+    q:"A political speech simultaneously states policy facts, expresses the speaker's passion, and urges citizens to vote. How should Jakobson's model describe this?",
+    c:["Multiple functions operate simultaneously — referential, emotive, and conative — with one likely dominant","Each sentence can only serve one function — the analyst must assign a single label","The speech is primarily phatic because it is a public social event","The speech is primarily metalinguistic because it refers to political language"],
+    ae:"Jakobson explicitly states that real language is <strong>multi-functional</strong>. A political speech can be simultaneously <strong>referential</strong> (facts), <strong>emotive</strong> (passion), and <strong>conative</strong> (urging action). What matters is identifying which is <strong>dominant</strong>.",
+    ce:["Correct — Jakobson's model allows multiple simultaneous functions; the dominant function is the analytical question.","Incorrect — single-function assignment contradicts Jakobson's explicit model of co-occurring functions.","Incorrect — phatic function maintains social contact; a policy speech is primarily about content and persuasion.","Incorrect — metalinguistic language talks about the code itself; a policy speech is not about language."]
+  },
+  {
+    t:"Language & Gender — Linguistic Anthropology",
+    q:"The course states that language is not merely a description of social reality but is also:",
+    c:["One of the primary mechanisms through which social reality is constructed, maintained, and transmitted","A neutral mirror that reflects social structures without affecting them","Exclusively a descriptive tool for recording social facts","A biological given that is independent of social processes"],
+    ae:"The course's sociological claim is that language is <strong>constitutive</strong>, not merely descriptive — it actively <strong>constructs, maintains, and transmits</strong> social reality, including gender hierarchies.",
+    ce:["Correct — language is presented as constitutive of social reality, not merely reflective.","Incorrect — a neutral mirror metaphor suggests language is passive and descriptive; the course explicitly rejects this.","Incorrect — language is both descriptive AND constructive; calling it exclusively descriptive misses the course's central argument.","Incorrect — language is deeply social and cultural; calling it biologically independent contradicts the course's sociolinguistic framework."]
+  },
+  {
+    t:"Leech — Informational Function",
+    q:"Which sentence BEST exemplifies Leech's Informational function?",
+    c:["The Earth orbits the Sun at an average distance of 149.6 million kilometers.","How beautiful the morning is!","Please submit your report by Friday.","The whispering wind wound through the weeping willows."],
+    ae:"Leech's <strong>Informational function</strong> is language that transmits facts, data, or knowledge with accuracy and clarity. A factual scientific statement is its paradigm example.",
+    ce:["Correct — a factual scientific statement is the paradigm of the informational function.","Incorrect — this is an exclamation expressing personal feeling — Leech's Expressive function.","Incorrect — this is a directive (requesting action) — Leech's Directive function.","Incorrect — this is literary language using alliteration and imagery — Leech's Aesthetic function."]
+  },
+  {
+    t:"Vygotsky — Practical Application",
+    q:"Based on Vygotsky's theory, which instructional approach would be MOST effective for language learning?",
+    c:["Collaborative, interactive environments where learners are guided just beyond their current ability by more knowledgeable others","Silent, individual study of grammar rules from a textbook","Extensive drilling of isolated vocabulary items without context","Waiting for learners to naturally reach cognitive readiness before introducing new language"],
+    ae:"Vygotsky's framework implies that <strong>social, collaborative, scaffolded interaction</strong> — operating at the ZPD — is the most effective language-learning environment. The social becomes the individual.",
+    ce:["Correct — collaboration, interaction, and guided support at the ZPD are Vygotsky's prescription.","Incorrect — silent individual grammar study is closer to Krashen's 'learning' — not the socially driven acquisition Vygotsky describes.","Incorrect — decontextualized drilling ignores Vygotsky's insistence on meaningful social interaction.","Incorrect — waiting for maturational readiness is closer to Piaget; Vygotsky argues social interaction can pull development forward."]
+  },
+  {
+    t:"Language — Arbitrariness",
+    q:"Arbitrariness in language explains why:",
+    c:["Different languages use completely different words for the same objects — the form-meaning link is conventional, not natural","Every language has a word that sounds like what it means","The same word can mean different things in different contexts","Language is more difficult to learn as an adult than as a child"],
+    ae:"<strong>Arbitrariness</strong>: there is no natural or logical connection between a word's form and its referent. The connection is conventional — which is WHY different languages have completely different words for the same things.",
+    ce:["Correct — cross-linguistic diversity of forms for the same meaning is the direct consequence of arbitrariness.","Incorrect — words that sound like what they mean (onomatopoeia) are the EXCEPTION to, not an example of, arbitrariness.","Incorrect — context-dependence of meaning is a pragmatic phenomenon, not a consequence of arbitrariness.","Incorrect — critical period effects in language learning are related to biological maturation, not arbitrariness."]
+  },
+  {
+    t:"Language — Productivity",
+    q:"Productivity is described as language's capacity to generate an unlimited number of sentences from finite means. This property is also called:",
+    c:["Generativity","Displacement","Duality","Systematicity"],
+    ae:"<strong>Productivity</strong> is also called <strong>generativity</strong> — the creative, open-ended capacity to produce and understand novel sentences. This is the property that allows language to keep pace with a constantly changing world.",
+    ce:["Correct — productivity and generativity are equivalent terms for the same property.","Incorrect — displacement is about reference beyond the immediate present, not about unlimited sentence generation.","Incorrect — duality (of patterning) is the two-level sound/meaning architecture.","Incorrect — systematicity refers to the rule-governed structure of language, not unlimited generativity."]
+  },
+  {
+    t:"Language — Structure",
+    q:"The structural characteristic of language means that speakers internalize which system largely unconsciously?",
+    c:["Grammar — the system of rules organizing sounds into words and words into sentences","The phonetic inventory of their language","The full lexicon of their native language","The cultural values encoded in their language"],
+    ae:"<strong>Structure</strong> refers to <strong>grammar</strong> — the system of rules that organizes language at every level. Most of this grammar is internalized unconsciously; speakers follow rules they could not explicitly state.",
+    ce:["Correct — structure is grammar, largely internalized unconsciously by speakers.","Incorrect — the phonetic inventory is part of phonological structure; structure as a characteristic refers to the grammatical system overall.","Incorrect — the lexicon is the vocabulary of a language; it is distinct from the structural/grammatical characteristic.","Incorrect — cultural values are part of the cultural aspect of language; the structural characteristic refers to grammar."]
+  },
+  {
+    t:"Language & Gender — Social Change",
+    q:"The course argues that shifting language toward gender neutrality can contribute to:",
+    c:["Shifting social assumptions — because language both reflects and shapes social norms","Immediately eliminating all gender bias from society","Making all existing gendered terms obsolete","Forcing speakers to adopt a single universal language"],
+    ae:"The course makes a <strong>moderate, bidirectional claim</strong>: because language reflects AND shapes norms, linguistic change can <strong>contribute to</strong> — but does not instantly produce — social change in assumptions.",
+    ce:["Correct — the course argues linguistic change can contribute to norm change, given language's constitutive role.","Incorrect — the course is careful to say linguistic change contributes to social change, not that it immediately eliminates bias.","Incorrect — gender-fair language replaces unnecessary gendered terms; it does not declare all gendered terms obsolete.","Incorrect — gender-fair language is about individual and institutional choices within existing languages, not about creating a universal language."]
+  },
+  {
+    t:"Piaget — Practical Application",
+    q:"Based on Piaget's theory, which teaching approach is most developmentally appropriate?",
+    c:["Matching the level of instruction to the learner's current cognitive stage","Using social interaction and scaffolding to advance learners beyond their current stage","Providing large amounts of comprehensible input in a stress-free environment","Teaching grammar rules explicitly before allowing language use"],
+    ae:"Piaget's practical takeaway is explicit: <strong>teaching must match the cognitive stage</strong>. Introducing abstract reasoning to a Preoperational child produces frustration, not understanding — development stages should guide instructional pacing.",
+    ce:["Correct — stage-matched instruction is Piaget's explicit pedagogical implication.","Incorrect — using social interaction and scaffolding to advance learners is Vygotsky's prescription.","Incorrect — comprehensible input in a stress-free environment is Krashen's prescription.","Incorrect — explicit grammar teaching before use is associated with formal learning approaches; Piaget emphasizes active construction aligned with cognitive stage."]
+  },
+  {
+    t:"Language — Branches",
+    q:"A linguist studies why 'I saw the bank' is ambiguous — financial institution or riverbank — and what determines which meaning is intended in context. This work spans which TWO branches?",
+    c:["Semantics (what words mean) and Pragmatics (how context determines interpretation)","Morphology and Syntax","Phonology and Lexicon","Phonetics and Semantics"],
+    ae:"The ambiguity of 'bank' is a <strong>semantic</strong> issue (the word has two meanings). Which meaning is intended in context is a <strong>pragmatic</strong> issue. Together they explain the full picture of meaning in use.",
+    ce:["Correct — semantic ambiguity + pragmatic context-dependence = the two relevant branches.","Incorrect — morphology studies word structure (like affixes); syntax studies sentence structure. Neither handles semantic ambiguity.","Incorrect — phonology and the lexicon do not address how contextual interpretation resolves ambiguity.","Incorrect — phonetics handles sound production, not word meaning or contextual interpretation."]
+  },
+  {
+    t:"Theories — All Five",
+    q:"Which of the following CORRECTLY pairs each theorist with their KEY CONCEPT?",
+    c:["Krashen → Affective Filter; Vygotsky → ZPD; Chomsky → LAD; Piaget → Four Stages; Sapir-Whorf → Linguistic Relativity","Krashen → LAD; Vygotsky → Affective Filter; Chomsky → ZPD; Piaget → Linguistic Relativity; Sapir-Whorf → Four Stages","Chomsky → Scaffolding; Vygotsky → Universal Grammar; Krashen → Displacement; Piaget → Arbitrariness; Sapir-Whorf → i+1","Piaget → ZPD; Vygotsky → Four Stages; Krashen → LAD; Chomsky → Linguistic Relativity; Sapir-Whorf → Affective Filter"],
+    ae:"The correct pairings: <strong>Krashen</strong> → Affective Filter (and i+1, Monitor); <strong>Vygotsky</strong> → ZPD (and Scaffolding); <strong>Chomsky</strong> → LAD (and Universal Grammar); <strong>Piaget</strong> → Four Stages; <strong>Sapir-Whorf</strong> → Linguistic Relativity.",
+    ce:["Correct — all five theorist-concept pairings are accurate.","Incorrect — Krashen introduced the LAD? No — that is Chomsky's concept. The other pairings are also scrambled.","Incorrect — Chomsky did not introduce scaffolding (Vygotsky), and the other pairings are completely incorrect.","Incorrect — all pairings are incorrect: Piaget introduced the four stages, not the ZPD, and so on."]
+  },
+  {
+    t:"Language & Gender — Mankind",
+    q:"The gender-fair alternative to 'Mankind' listed in the course material is:",
+    c:["Humanity or Humankind","Personhood","All people","The human species"],
+    ae:"The course's reference table lists <strong>Humanity</strong> or <strong>Humankind</strong> as the gender-fair alternatives to 'Mankind' — inclusive terms that do not embed the masculine 'man' as the default human.",
+    ce:["Correct — the course explicitly lists Humanity or Humankind as the alternatives.","Incorrect — 'Personhood' refers to a legal/philosophical concept, not a substitute for 'mankind.'","Incorrect — 'All people' is descriptive but not the specific alternative listed in the course.","Incorrect — 'The human species' is accurate but not the term listed in the course table."]
+  },
+  {
+    t:"Language — Power",
+    q:"The opening claim of the course material is that language is not just a communication tool but:",
+    c:["A force that actively shapes how we think, form relationships, and understand who we are","A fixed biological code shared by all humans","A neutral system for exchanging information between individuals","A cultural artifact preserved only in written texts"],
+    ae:"The course opens with the claim that language is <strong>a force</strong> — active, not passive. It <strong>shapes thought, relationships, and identity</strong>. This framing sets up the entire course's argument about language's constitutive power.",
+    ce:["Correct — the opening explicitly calls language a force that shapes thought, relationships, and identity.","Incorrect — a fixed biological code describes a nativist framing; the course emphasizes language as dynamic and social.","Incorrect — a neutral information-exchange system is precisely what the course argues against — language is never neutral.","Incorrect — language operates in spoken and signed forms, not only written texts; and it is not merely preserved but actively alive."]
+  }
+];
+
+// ─── SHUFFLE UTILITY ─────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── BUILD RANDOMIZED QUIZ ───────────────────────────────────────────────────
+// Each Q in QUIZ: { t, q, shuffledChoices, correctIdx, ae, shuffledCe }
+function buildQuiz() {
+  const shuffledBank = shuffle(BANK);
+  return shuffledBank.map(raw => {
+    // Build array of [text, explanation] pairs; index 0 is correct
+    const pairs = raw.c.map((c, i) => [c, raw.ce[i]]);
+    const shuffledPairs = shuffle(pairs);
+    const correctIdx = shuffledPairs.findIndex(p => p[0] === raw.c[0]);
+    return {
+      t: raw.t,
+      q: raw.q,
+      c: shuffledPairs.map(p => p[0]),
+      a: correctIdx,
+      ae: raw.ae,
+      ce: shuffledPairs.map(p => p[1])
+    };
+  });
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const TOTAL = BANK.length; // 100
+let Q = buildQuiz();
+let state = { cur: 0, ans: new Array(TOTAL).fill(null), filter: 'all' };
+
+function getFiltered() {
+  if (state.filter === 'all')        return Q.map((_, i) => i);
+  if (state.filter === 'unanswered') return Q.map((_, i) => i).filter(i => state.ans[i] === null);
+  if (state.filter === 'wrong')      return Q.map((_, i) => i).filter(i => state.ans[i] !== null && state.ans[i] !== Q[i].a);
+  if (state.filter === 'correct')    return Q.map((_, i) => i).filter(i => state.ans[i] !== null && state.ans[i] === Q[i].a);
+  return [];
+}
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.cur = 0;
+  render();
+}
+
+function updateStats() {
+  const correct  = state.ans.filter((a, i) => a !== null && a === Q[i].a).length;
+  const wrong    = state.ans.filter((a, i) => a !== null && a !== Q[i].a).length;
+  const remain   = state.ans.filter(a => a === null).length;
+  const answered = correct + wrong;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent   = wrong;
+  document.getElementById('s-remain').textContent  = remain;
+  document.getElementById('prog').style.width      = (answered / TOTAL * 100).toFixed(1) + '%';
+  document.getElementById('prog-label').textContent = answered + ' of ' + TOTAL + ' answered';
+}
+
+function render() {
+  const fi   = getFiltered();
+  const body = document.getElementById('quiz-body');
+
+  if (fi.length === 0) {
+    body.innerHTML = '<div class="empty-state">No questions in this category.</div>';
+    document.getElementById('nav-counter').textContent = '0 / 0';
+    updateStats();
+    return;
+  }
+
+  state.cur = Math.max(0, Math.min(fi.length - 1, state.cur));
+  const qi       = fi[state.cur];
+  const q        = Q[qi];
+  const ua       = state.ans[qi];
+  const answered = ua !== null;
+  const letters  = ['A', 'B', 'C', 'D'];
+
+  const choicesBtns = q.c.map((ch, ci) => {
+    let cls = 'choice';
+    if (answered) {
+      if (ci === q.a)  cls += ' reveal';
+      else if (ci === ua) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="answer(${qi},${ci})" ${answered ? 'disabled' : ''}>
+              <span class="choice-letter">${letters[ci]}.</span><span>${ch}</span>
+            </button>`;
+  }).join('');
+
+  const ceRows = q.ce.map((ex, ci) => {
+    const cls = ci === q.a ? 'exp-choice correct-choice' : 'exp-choice';
+    return `<div class="${cls}"><span class="exp-choice-lbl">${letters[ci]}${ci === q.a ? ' ✓' : ''}.</span><span>${ex}</span></div>`;
+  }).join('');
+
+  const expPanel = `<div class="exp-panel ${answered ? 'show' : ''}">
+    <div class="exp-answer"><strong>✓ Why the answer is correct:</strong><br>${q.ae}</div>
+    <div class="exp-choices-title">Explanation for each choice</div>
+    <div class="exp-choices">${ceRows}</div>
+  </div>`;
+
+  const status = answered ? (ua === q.a ? '✓ Correct' : '✗ Incorrect') : 'Unanswered';
+
+  body.innerHTML = `<div class="q-card">
+    <div class="q-meta"><span class="q-num">Question ${qi + 1}</span><span class="q-status">${status}</span></div>
+    <div class="topic-badge">${q.t}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="choices">${choicesBtns}</div>
+    ${expPanel}
+  </div>`;
+
+  document.getElementById('nav-counter').textContent = (state.cur + 1) + ' / ' + fi.length;
+  updateStats();
+}
+
+function answer(qi, choice) {
+  state.ans[qi] = choice;
+  const allDone = state.ans.every(a => a !== null);
+  render();
+  if (allDone) setTimeout(showResult, 600);
+}
+
+function navigate(dir) {
+  const fi  = getFiltered();
+  state.cur = Math.max(0, Math.min(fi.length - 1, state.cur + dir));
+  render();
+}
+
+function showResult() {
+  const correct = state.ans.filter((a, i) => a === Q[i].a).length;
+  const wrong   = TOTAL - correct;
+  const pct     = Math.round(correct / TOTAL * 100);
+  const msg = pct >= 90 ? 'Outstanding. You have mastered ENG-101 Lesson 1.' :
+              pct >= 80 ? 'Excellent work. Review the explanations for any missed items.' :
+              pct >= 70 ? 'Good effort. Focus on the topics where you stumbled.' :
+              pct >= 60 ? 'Passing, but the material deserves a deeper review.' :
+                          'Keep studying — revisit each explanation and try again. You can do this!';
+  document.getElementById('r-score').textContent   = correct + '/' + TOTAL;
+  document.getElementById('r-msg').textContent     = msg;
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent   = wrong;
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  rs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function restart(reshuffle) {
+  if (reshuffle) Q = buildQuiz();
+  state = { cur: 0, ans: new Array(TOTAL).fill(null), filter: 'all' };
+  document.getElementById('result-screen').style.display = 'none';
+  document.querySelectorAll('.filter-pill').forEach((b, i) => {
+    i === 0 ? b.classList.add('active') : b.classList.remove('active');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('s-remain').textContent    = TOTAL;
+document.getElementById('nav-counter').textContent = '1 / ' + TOTAL;
+document.getElementById('prog-label').textContent  = '0 of ' + TOTAL + ' answered';
+render();
+</script>
+</body>
+</html>

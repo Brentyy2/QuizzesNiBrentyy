@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brenty's Quizzes 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0c;--surface:#1a1915;--surface2:#242218;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);--gold:#c9a84c;--gold-light:#e8c97a;--gold-dim:rgba(201,168,76,.15);--text:#f0ece2;--text-muted:#8a8679;--text-dim:#5a5750;--correct:#4a9e72;--correct-bg:rgba(74,158,114,.12);--wrong:#c0543a;--wrong-bg:rgba(192,84,58,.12);--radius:10px;--radius-lg:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.65}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(15,14,12,.92);backdrop-filter:blur(12px);border-bottom:.5px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topbar-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;color:var(--gold-light);letter-spacing:.02em;white-space:nowrap}
+.progress-wrap{flex:1;max-width:360px}
+.progress-track{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease;width:0%}
+.progress-label{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:right}
+.main{max-width:780px;margin:0 auto;padding:32px 20px 80px}
+.hero{text-align:center;padding:48px 0 40px;border-bottom:.5px solid var(--border);margin-bottom:32px}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,38px);font-weight:600;line-height:1.2;color:var(--text);margin-bottom:12px}
+.hero p{color:var(--text-muted);font-size:14px;font-weight:300}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center}
+.stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:500;color:var(--text);line-height:1}
+.stat-val.gold{color:var(--gold-light)}.stat-val.green{color:var(--correct)}.stat-val.red{color:var(--wrong)}
+.stat-lbl{font-size:11px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter-pill{padding:6px 16px;border:.5px solid var(--border2);border-radius:20px;background:transparent;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.filter-pill:hover{color:var(--text);border-color:var(--gold)}
+.filter-pill.active{background:var(--gold-dim);color:var(--gold-light);border-color:var(--gold)}
+.q-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:28px 28px 24px;margin-bottom:16px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.q-num{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.q-status{font-size:12px;color:var(--text-muted)}
+.topic-badge{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);border:.5px solid var(--border);border-radius:4px;padding:2px 8px;margin-bottom:12px}
+.q-text{font-size:16px;font-weight:400;color:var(--text);margin-bottom:22px;line-height:1.7}
+.choices{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.choice{display:flex;align-items:flex-start;gap:12px;background:var(--surface2);border:.5px solid var(--border);border-radius:var(--radius);padding:13px 16px;cursor:pointer;text-align:left;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:14px;transition:all .18s;width:100%}
+.choice:hover:not(:disabled){border-color:var(--gold);color:var(--text);background:var(--gold-dim)}
+.choice.reveal{background:var(--correct-bg);border-color:var(--correct);color:var(--correct)}
+.choice.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong)}
+.choice-letter{font-family:'Playfair Display',serif;font-size:13px;font-weight:500;color:var(--gold);min-width:18px;margin-top:1px}
+.choice.reveal .choice-letter{color:var(--correct)}.choice.wrong .choice-letter{color:var(--wrong)}
+
+/* Expanded explanation panel */
+.exp-panel{border-radius:var(--radius);overflow:hidden;display:none;margin-top:4px}
+.exp-panel.show{display:block}
+.exp-answer{background:rgba(201,168,76,.06);border:.5px solid rgba(201,168,76,.25);border-radius:var(--radius);padding:14px 16px;font-size:13.5px;color:var(--text-muted);line-height:1.7;margin-bottom:12px}
+.exp-answer strong{color:var(--gold-light)}
+.exp-choices-title{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px}
+.exp-choices{display:flex;flex-direction:column;gap:6px}
+.exp-choice{display:flex;gap:10px;background:var(--surface2);border:.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text-muted);line-height:1.6}
+.exp-choice.correct-choice{border-color:rgba(74,158,114,.4);background:rgba(74,158,114,.06)}
+.exp-choice-lbl{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;min-width:20px;color:var(--text-dim)}
+.exp-choice.correct-choice .exp-choice-lbl{color:var(--correct)}
+
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.nav-btn{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--radius);padding:10px 22px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold-light)}
+.nav-counter{font-family:'Playfair Display',serif;font-size:18px;color:var(--text-dim)}
+#result-screen{display:none;background:var(--surface);border:.5px solid var(--gold);border-radius:var(--radius-lg);padding:40px;text-align:center;margin-top:32px}
+.r-score{font-family:'Playfair Display',serif;font-size:56px;font-weight:600;color:var(--gold-light);line-height:1;margin-bottom:10px}
+.r-msg{font-size:15px;color:var(--text-muted);margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto}
+.r-stats{display:flex;gap:16px;justify-content:center;margin-bottom:28px}
+.r-stat{text-align:center}
+.r-stat-val{font-family:'Playfair Display',serif;font-size:28px}
+.r-stat-lbl{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+.restart-btn{background:var(--gold-dim);border:.5px solid var(--gold);border-radius:var(--radius);padding:12px 32px;color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .2s}
+.restart-btn:hover{background:rgba(201,168,76,.25)}
+.empty-state{text-align:center;color:var(--text-dim);padding:60px 0;font-size:15px}
+</style>
+</head>
+<body>
+
+  <!--eto ang linya ng, wala lang, trip ko lang-->
+
+   <a href="5.html" style="position:fixed;bottom:28px;right:28px;padding:14px 26px;background:#1a1915;border:1px solid #c9a84c;color:#e8c97a;font:600 15px system-ui;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.4);transition:all .25s ease;z-index:999;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 22px rgba(201,168,76,0.35)';this.style.background='#242218'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.4)';this.style.background='#1a1915'">Next Quiz →</a>
+  <a href="3.html" style="position:fixed;bottom:28px;left:28px;padding:14px 26px;background:#1a1915;border:1px solid #c9a84c;color:#e8c97a;font:600 15px system-ui;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.4);transition:all .25s ease;z-index:999;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 22px rgba(201,168,76,0.35)';this.style.background='#242218'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.4)';this.style.background='#1a1915'">← Previous</a>
+
+<div class="topbar">
+  <span class="topbar-title">60-Item Practice Test — Language & Linguistics</span>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+    <div class="progress-label" id="prog-label">0 of 60 answered</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-eyebrow">Practice Test · Parts of Speech · Grammar · Research · Communication · Linguistics</div>
+    <h1>60-Item Comprehensive Practice Test</h1>
+    <p>Select your answer — then read the full explanation for every choice to deepen your understanding of English language and linguistics.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val green" id="s-correct">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat-card"><div class="stat-val red" id="s-wrong">0</div><div class="stat-lbl">Incorrect</div></div>
+    <div class="stat-card"><div class="stat-val gold" id="s-remain">60</div><div class="stat-lbl">Remaining</div></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-pill active" onclick="setFilter('all',this)">All (60)</button>
+    <button class="filter-pill" onclick="setFilter('unanswered',this)">Unanswered</button>
+    <button class="filter-pill" onclick="setFilter('correct',this)">Correct</button>
+    <button class="filter-pill" onclick="setFilter('wrong',this)">Incorrect</button>
+  </div>
+
+  <div id="quiz-body"></div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="navigate(-1)">← Previous</button>
+    <span class="nav-counter" id="nav-counter">1 / 60</span>
+    <button class="nav-btn" onclick="navigate(1)">Next →</button>
+  </div>
+
+  <div id="result-screen">
+    <div class="r-score" id="r-score">—</div>
+    <div class="r-msg" id="r-msg"></div>
+    <div class="r-stats">
+      <div class="r-stat"><div class="r-stat-val" style="color:var(--correct)" id="r-correct">—</div><div class="r-stat-lbl">Correct</div></div>
+      <div class="r-stat"><div class="r-stat-val" style="color:var(--wrong)" id="r-wrong">—</div><div class="r-stat-lbl">Incorrect</div></div>
+    </div>
+    <button class="restart-btn" onclick="restart()">Restart Quiz</button>
+  </div>
+</div>
+
+<script>
+// Each question: topic, question text, 4 choices, correct index (0-based),
+// answer explanation, and per-choice explanations
+const Q = [
+{t:"Parts of Speech — Nouns",
+ q:"Which part of speech names a person, place, thing, or idea?",
+ c:["Verb","Noun","Adjective","Adverb"],
+ a:1,
+ ae:"A <strong>noun</strong> is the primary naming word in English grammar. It identifies persons (teacher, Maria), places (Manila, park), things (book, car), and abstract ideas (freedom, love). Nouns can function as subjects, objects, or complements in a sentence.",
+ ce:[
+   "A <strong>verb</strong> does not name entities — it expresses action (run, write), occurrence (happen), or state of being (is, seem). Verbs are the predicating element of a clause, not the naming element.",
+   "A <strong>noun</strong> is exactly the part of speech that names a person, place, thing, or idea — the traditional definition used in both prescriptive and descriptive grammar since Aristotle.",
+   "An <strong>adjective</strong> modifies or describes a noun (e.g., 'beautiful flower'), but it does not name the noun itself. Its function is attributive or predicative, not denominative.",
+   "An <strong>adverb</strong> modifies verbs, adjectives, or other adverbs (quickly, very, here). It answers how, when, where, or to what extent — it does not name persons, places, things, or ideas."
+ ]},
+
+{t:"Parts of Speech — Pronouns",
+ q:"Which pronoun is possessive?",
+ c:["Mine","Who","This","Myself"],
+ a:0,
+ ae:"<strong>Mine</strong> is an absolute (independent) possessive pronoun — it replaces a noun phrase showing ownership: 'That book is mine' (= that is my book). Other absolute possessives include: yours, his, hers, ours, theirs.",
+ ce:[
+   "<strong>Mine</strong> is a possessive pronoun in its absolute form. It indicates ownership and stands alone without a following noun (e.g., 'The pen is mine'). This is the correct answer.",
+   "<strong>Who</strong> is a relative or interrogative pronoun used to refer to persons: 'Who is there?' or 'the person who called.' It is not possessive — the possessive form of 'who' is 'whose.'",
+   "<strong>This</strong> is a demonstrative pronoun (or adjective) used to point to something nearby: 'This is my book.' Demonstrative pronouns indicate proximity or distance, not possession.",
+   "<strong>Myself</strong> is a reflexive/intensive pronoun — it either reflects the action back to the subject ('I hurt myself') or adds emphasis ('I myself will do it'). It shows no possession."
+ ]},
+
+{t:"Parts of Speech — Nouns",
+ q:"Which is an example of a proper noun?",
+ c:["school","teacher","Rizal","city"],
+ a:2,
+ ae:"<strong>Rizal</strong> (referring to José Rizal, the Philippine national hero) is a proper noun — the unique, specific name of an individual person. Proper nouns always begin with a capital letter regardless of their position in a sentence, and they refer to one-of-a-kind entities.",
+ ce:[
+   "<strong>School</strong> is a common noun — it names a general category of institution without specifying which one. Common nouns are lowercase unless they begin a sentence.",
+   "<strong>Teacher</strong> is a common noun referring to any member of the teaching profession. It becomes proper only when used as a title directly before a name (e.g., 'Teacher Maria').",
+   "<strong>Rizal</strong> is a proper noun — the specific, unique name of a historical person (José Protasio Rizal Mercado y Alonso Realonda). Proper nouns name specific, unique individuals, places, organizations, or events.",
+   "<strong>City</strong> is a common noun denoting a type of settlement. It becomes proper only when paired with a specific name: 'Quezon City,' 'New York City.'"
+ ]},
+
+{t:"Parts of Speech — Nouns",
+ q:"Which noun can be perceived using the five senses?",
+ c:["Abstract noun","Concrete noun","Collective noun","Generic noun"],
+ a:1,
+ ae:"A <strong>concrete noun</strong> refers to something that can be perceived through one or more of the five senses (sight, hearing, smell, taste, touch): apple, music, perfume, silk. Concrete nouns represent physical, tangible entities that exist in the material world.",
+ ce:[
+   "An <strong>abstract noun</strong> refers to ideas, qualities, or states that cannot be directly perceived by the senses: love, freedom, justice, courage. They represent mental or emotional concepts with no physical form.",
+   "A <strong>concrete noun</strong> names things that exist physically and can be experienced through sight, sound, smell, taste, or touch — such as 'flower,' 'thunder,' 'coffee,' 'sandpaper.' This is the correct answer.",
+   "A <strong>collective noun</strong> names a group of individuals or things considered as a single unit: team, flock, committee. It is a subtype of noun defined by its grouping function, not by sensory perception.",
+   "A <strong>generic noun</strong> (or general noun) refers to a category as a whole rather than a specific instance: 'The whale is an endangered species.' This classification relates to reference, not to sensory perception."
+ ]},
+
+{t:"Parts of Speech — Nouns",
+ q:"Which noun names a group?",
+ c:["Apple","Team","Bottle","Love"],
+ a:1,
+ ae:"A <strong>collective noun</strong> names a group of persons, animals, or things treated as a single unit. <strong>Team</strong> is the classic example — it refers to a group of players acting together. Other collective nouns include: class, jury, flock, herd, committee.",
+ ce:[
+   "<strong>Apple</strong> is a common concrete noun referring to a single piece of fruit. It names an individual object, not a group or collection.",
+   "<strong>Team</strong> is a collective noun — it names a group of individuals (players, workers, etc.) who function together as a unit. Collective nouns can take singular or plural verbs depending on whether the group acts as a unit or as individuals.",
+   "<strong>Bottle</strong> is a common concrete noun referring to a single container. It names an individual object, not a group.",
+   "<strong>Love</strong> is an abstract noun referring to an emotion or feeling. Abstract nouns name ideas and concepts, not physical groups of entities."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which verb expresses physical action?",
+ c:["Believe","Think","Run","Exist"],
+ a:2,
+ ae:"<strong>Run</strong> is an action verb expressing a concrete, physical activity — the movement of the body at speed. Action verbs (also called dynamic verbs) describe activities that can be observed: run, jump, write, eat, throw.",
+ ce:[
+   "<strong>Believe</strong> is a stative/mental verb — it expresses a mental state or attitude rather than a physical action. You cannot 'watch someone believe.' Stative verbs describe conditions or states of mind.",
+   "<strong>Think</strong> is also a stative/mental verb expressing a cognitive process. While thinking involves brain activity, it is not an observable physical action performed by the body in the external world.",
+   "<strong>Run</strong> is a dynamic action verb expressing vigorous physical movement. It is observable, can be captured in the progressive tense ('She is running'), and involves the body performing an activity.",
+   "<strong>Exist</strong> is a stative existential verb — it expresses a state of being (something exists vs. does not exist). It is not a physical activity that can be performed or observed directly."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which is a stative verb?",
+ c:["Jump","Write","Love","Dance"],
+ a:2,
+ ae:"<strong>Love</strong> is a stative verb — it describes a mental/emotional state rather than an action or event. Stative verbs express conditions, relationships, emotions, perceptions, or cognitive states. They do not normally appear in progressive (continuous) tenses: we say 'I love you,' never *'I am loving you' (in standard usage).",
+ ce:[
+   "<strong>Jump</strong> is a dynamic action verb describing a physical activity (leaping off the ground). It can be used in progressive tense: 'She is jumping.' Dynamic verbs denote activities and events, contrasting with stative verbs.",
+   "<strong>Write</strong> is a dynamic action verb describing a deliberate physical activity (forming letters or words). It is progressive-compatible: 'I am writing a letter.' Dynamic verbs express observable actions.",
+   "<strong>Love</strong> is a prototypical stative verb expressing an emotional state. Stative verbs (know, believe, want, love, hate, own, seem) describe states rather than activities and normally resist the progressive aspect.",
+   "<strong>Dance</strong> is a dynamic action verb expressing a rhythmic physical activity. It is progressive-compatible: 'They are dancing.' It is clearly observable and performable — the opposite of a stative verb."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which modal verb expresses ability?",
+ c:["Must","Should","Can","Might"],
+ a:2,
+ ae:"<strong>Can</strong> is the primary modal verb expressing present ability: 'She can speak three languages' (she has the ability/capability). 'Could' expresses past ability or polite requests. Modals expressing ability: can, could, be able to.",
+ ce:[
+   "<strong>Must</strong> expresses strong obligation or logical necessity: 'You must wear a seatbelt' (obligation) or 'She must be tired' (deduction). It does not express ability.",
+   "<strong>Should</strong> expresses advice, recommendation, or mild obligation: 'You should exercise daily.' It conveys what is advisable or expected, not what someone is capable of doing.",
+   "<strong>Can</strong> is the modal of ability — it indicates that a subject has the capacity or skill to do something. 'He can play the piano' means he possesses that ability. This is the correct answer.",
+   "<strong>Might</strong> expresses weak possibility or uncertainty: 'It might rain today.' It conveys that something is possible but not certain — not that someone has the ability to do something."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which sentence contains a transitive verb?",
+ c:["She sleeps early.","He laughed loudly.","She kicked the ball.","They arrived late."],
+ a:2,
+ ae:"In <strong>'She kicked the ball'</strong>, the verb 'kicked' is transitive because it takes a direct object ('the ball') — the object that receives the action. A transitive verb requires a direct object to complete its meaning; without it, the sentence would be incomplete ('She kicked...' — kicked what?).",
+ ce:[
+   "'She sleeps early' — <strong>sleeps</strong> is intransitive. It requires no direct object; 'early' is an adverb modifying when she sleeps, not a noun receiving the action. 'Sleep' cannot take a direct object.",
+   "'He laughed loudly' — <strong>laughed</strong> is intransitive. 'Loudly' is an adverb of manner. You cannot laugh something (laugh is never followed by a direct object in standard English).",
+   "'She kicked the ball' — <strong>kicked</strong> is transitive. 'The ball' is the direct object receiving the action of kicking. Transitive verbs transfer action from the subject to an object.",
+   "'They arrived late' — <strong>arrived</strong> is intransitive. 'Late' is an adverb. Arrive never takes a direct object — you cannot 'arrive something.'"
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which is an irregular verb?",
+ c:["Walked","Jumped","Went","Talked"],
+ a:2,
+ ae:"<strong>Went</strong> is the past tense of 'go' — an irregular verb because it does not follow the standard '-ed' pattern for forming the past tense. Instead, it uses a completely different root (went ← Old English 'wendan'). Other irregular verbs: go/went, eat/ate, write/wrote, speak/spoke.",
+ ce:[
+   "<strong>Walked</strong> is the past tense of 'walk' — a regular verb that simply adds '-ed' to form the past tense. Regular verbs follow the predictable pattern: walk → walked, talk → talked, jump → jumped.",
+   "<strong>Jumped</strong> is the past tense of 'jump' — a regular verb formed by adding '-ed.' No spelling change occurs, making it completely regular.",
+   "<strong>Went</strong> is the irregular past tense of 'go.' The base form 'go' and the past form 'went' share no common root — this is called suppletive irregularity, the most extreme form of irregularity.",
+   "<strong>Talked</strong> is the past tense of 'talk' — a regular verb following the standard '-ed' pattern. Talk → talked, with no spelling changes."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which sentence is in passive voice?",
+ c:["She wrote the essay.","The essay was written by her.","They play chess.","I cleaned the room."],
+ a:1,
+ ae:"<strong>'The essay was written by her'</strong> is in passive voice. The passive is formed with: be (was) + past participle (written). The grammatical subject ('the essay') receives the action rather than performing it. The original agent ('her') appears in a 'by'-phrase.",
+ ce:[
+   "'She wrote the essay' is <strong>active voice</strong> — the subject ('She') performs the action ('wrote'). The agent is the grammatical subject. This is the standard active voice structure: Subject + Verb + Object.",
+   "'The essay was written by her' is <strong>passive voice</strong> — the grammatical subject ('The essay') is the recipient of the action, and the agent ('her') is demoted to a 'by'-phrase. Structure: Object + be + V3 + by + Agent.",
+   "'They play chess' is <strong>active voice</strong> — 'They' (subject/agent) performs 'play' (action). The sentence follows the standard active Subject-Verb-Object pattern.",
+   "'I cleaned the room' is <strong>active voice</strong> — 'I' (subject/agent) performs 'cleaned.' The room receives the action but is the grammatical object, not the subject."
+ ]},
+
+{t:"Parts of Speech — Verbs",
+ q:"Which tense is used in the sentence 'She is studying now'?",
+ c:["Simple Present","Past Perfect","Present Continuous","Future Perfect"],
+ a:2,
+ ae:"<strong>Present Continuous (Present Progressive)</strong> is formed with: am/is/are + present participle (-ing). 'She is studying now' uses 'is' (auxiliary) + 'studying' (V-ing), indicating an action in progress at this moment. The adverb 'now' confirms the ongoing nature of the action.",
+ ce:[
+   "<strong>Simple Present</strong> expresses habits, general truths, or scheduled events: 'She studies every day.' It uses the base form (studies) without the 'is ... -ing' construction.",
+   "<strong>Past Perfect</strong> expresses an action completed before another past action: 'She had studied before the exam.' It uses had + past participle — completely different from 'is studying.'",
+   "<strong>Present Continuous</strong> (is + V-ing) indicates an action happening right now or around the present time: 'She is studying now.' This is the correct identification of the tense in the sentence.",
+   "<strong>Future Perfect</strong> expresses an action that will be completed before a future point: 'She will have studied by Monday.' It uses will have + past participle — unrelated to 'is studying.'"
+ ]},
+
+{t:"Parts of Speech — Adjectives",
+ q:"Which adjective compares two nouns?",
+ c:["Positive","Comparative","Superlative","Proper"],
+ a:1,
+ ae:"The <strong>comparative</strong> degree compares exactly two nouns or entities: 'Maria is taller than Ana.' It is formed with '-er' for short adjectives (tall → taller) or 'more' for longer adjectives (beautiful → more beautiful). The comparative always implies a two-way comparison.",
+ ce:[
+   "The <strong>positive</strong> degree is the base form of the adjective with no comparison: 'She is tall.' It simply describes a quality without reference to other entities.",
+   "The <strong>comparative</strong> degree compares two entities and shows which has more of a quality: 'Alex is smarter than Ben.' It uses '-er' or 'more.' This is the correct answer.",
+   "The <strong>superlative</strong> degree compares three or more entities and identifies the one with the highest or lowest degree of a quality: 'She is the tallest in the class.' It uses '-est' or 'most.'",
+   "A <strong>proper adjective</strong> is derived from a proper noun and relates to national/cultural identity: 'Filipino culture,' 'American literature.' It is not a degree of comparison."
+ ]},
+
+{t:"Parts of Speech — Adjectives",
+ q:"Which is the superlative form of 'beautiful'?",
+ c:["More beautiful","Most beautiful","Beautifulest","Beautifuller"],
+ a:1,
+ ae:"<strong>'Most beautiful'</strong> is the correct superlative of 'beautiful.' Multi-syllable adjectives (3+ syllables) form their superlative with 'most' rather than the '-est' suffix. 'Beautiful' has four syllables, so: positive = beautiful, comparative = more beautiful, superlative = most beautiful.",
+ ce:[
+   "<strong>'More beautiful'</strong> is the <em>comparative</em> form, not the superlative. It compares two entities: 'This rose is more beautiful than that one.' The superlative requires 'most.'",
+   "<strong>'Most beautiful'</strong> is the correct superlative form. For adjectives of three or more syllables, English uses 'most' + adjective rather than attaching '-est': most beautiful, most interesting, most important.",
+   "<strong>'Beautifulest'</strong> is an incorrect form — it does not exist in standard English. The '-est' suffix is reserved for one-syllable adjectives (tallest, fastest) and some two-syllable adjectives (happiest, simplest).",
+   "<strong>'Beautifuller'</strong> is also non-existent in English. The '-er' comparative suffix applies to one-syllable adjectives and some two-syllable ones; it cannot be attached to 'beautiful.'"
+ ]},
+
+{t:"Parts of Speech — Adjectives",
+ q:"Which adjective order is correct?",
+ c:["Red big ball","Big red ball","Ball red big","Big ball red"],
+ a:1,
+ ae:"<strong>'Big red ball'</strong> follows the standard English adjective order: Size → Color → Noun. English has a strict rule for cumulative adjective order: Opinion → Size → Age → Shape → Color → Origin → Material → Purpose + Noun. 'Big' (size) naturally precedes 'red' (color).",
+ ce:[
+   "<strong>'Red big ball'</strong> reverses the conventional order. Color ('red') should follow size ('big'), not precede it. Native speakers find this order unnatural, though it is not grammatically impossible if each adjective is separately predicated.",
+   "<strong>'Big red ball'</strong> correctly follows the English adjective order hierarchy: Size (big) before Color (red) before Noun (ball). This sequence sounds natural to native English speakers.",
+   "<strong>'Ball red big'</strong> places the noun first, followed by adjectives — this is not standard English word order. English places attributive adjectives before the noun, not after.",
+   "<strong>'Big ball red'</strong> correctly places 'big' before the noun but places 'red' after the noun in a post-nominal position — unusual for attributive adjectives in English, which normally precede the noun."
+ ]},
+
+{t:"Parts of Speech — Adverbs",
+ q:"Which word is an adverb?",
+ c:["Quickly","Chair","Happy","Blue"],
+ a:0,
+ ae:"<strong>Quickly</strong> is an adverb of manner — it modifies verbs, adjectives, or other adverbs to describe how an action is performed: 'She ran quickly.' Most adverbs of manner are formed by adding '-ly' to an adjective (quick → quickly, slow → slowly, careful → carefully).",
+ ce:[
+   "<strong>Quickly</strong> is an adverb of manner derived from the adjective 'quick' + '-ly.' It answers the question 'how?' and modifies verbs ('She spoke quickly'), adjectives ('a quickly resolved problem'), or other adverbs.",
+   "<strong>Chair</strong> is a common concrete noun — it names a physical object (a piece of furniture for sitting). It belongs to the noun category, not the adverb category.",
+   "<strong>Happy</strong> is an adjective — it describes a noun ('a happy child') or follows a linking verb ('She is happy'). It is not an adverb, though its adverbial form is 'happily.'",
+   "<strong>Blue</strong> is an adjective (or sometimes a noun when it refers to the color itself). It describes nouns: 'the blue sky.' It cannot modify verbs or adjectives directly, which is what adverbs do."
+ ]},
+
+{t:"Parts of Speech — Adverbs",
+ q:"Which adverb describes frequency?",
+ c:["Always","Yesterday","Here","Slowly"],
+ a:0,
+ ae:"<strong>Always</strong> is an adverb of frequency — it describes how often an action occurs. Adverbs of frequency range from 100% (always) to 0% (never): always, usually, often, sometimes, rarely, seldom, never. They typically appear before the main verb or after 'be.'",
+ ce:[
+   "<strong>Always</strong> is an adverb of frequency indicating that an action occurs 100% of the time or without exception: 'She always arrives on time.' It answers the question 'How often?'",
+   "<strong>Yesterday</strong> is an adverb of time — it specifies when an action occurred: 'I called you yesterday.' Adverbs of time answer 'When?' not 'How often?'",
+   "<strong>Here</strong> is an adverb of place — it indicates where something happens: 'Come here.' Adverbs of place answer 'Where?' not 'How often?'",
+   "<strong>Slowly</strong> is an adverb of manner — it describes how an action is performed: 'He walked slowly.' Adverbs of manner answer 'How?' or 'In what way?' not 'How often?'"
+ ]},
+
+{t:"Parts of Speech — Adverbs",
+ q:"Which sentence contains an adverb of place?",
+ c:["I arrived yesterday.","She sang sweetly.","Come here now.","He rarely smiles."],
+ a:2,
+ ae:"In <strong>'Come here now'</strong>, the word <strong>here</strong> is an adverb of place — it specifies the location where the action (coming) should occur. Adverbs of place answer the question 'Where?' Examples: here, there, everywhere, outside, below, upstairs.",
+ ce:[
+   "'I arrived yesterday' — <strong>yesterday</strong> is an adverb of <em>time</em>, specifying when the arrival occurred. It answers 'When?' not 'Where?'",
+   "'She sang sweetly' — <strong>sweetly</strong> is an adverb of <em>manner</em>, describing how she sang. It answers 'How?' not 'Where?'",
+   "'Come here now' — <strong>here</strong> is an adverb of <em>place</em> indicating the destination/location. <strong>Now</strong> is an adverb of time in the same sentence. The presence of 'here' makes this sentence contain an adverb of place.",
+   "'He rarely smiles' — <strong>rarely</strong> is an adverb of <em>frequency</em>, indicating how often he smiles. It answers 'How often?' not 'Where?'"
+ ]},
+
+{t:"Parts of Speech — Adverbs",
+ q:"Which is a conjunctive adverb?",
+ c:["But","And","However","Because"],
+ a:2,
+ ae:"<strong>However</strong> is a conjunctive adverb — it connects two independent clauses and shows a logical relationship (contrast/concession) between them: 'I wanted to go; however, it rained.' Conjunctive adverbs are preceded by a semicolon and followed by a comma when joining independent clauses.",
+ ce:[
+   "<strong>But</strong> is a coordinating conjunction (one of the FANBOYS). It joins two clauses of equal grammatical status without an intervening semicolon. Unlike conjunctive adverbs, 'but' cannot be moved to different positions in the sentence.",
+   "<strong>And</strong> is a coordinating conjunction expressing addition (also FANBOYS). It connects grammatically equal elements — words, phrases, or independent clauses — and is not a conjunctive adverb.",
+   "<strong>However</strong> is a conjunctive adverb expressing contrast/concession. It can be moved within the second clause ('I tried; it failed, however') — a mobility test that distinguishes conjunctive adverbs from coordinating conjunctions.",
+   "<strong>Because</strong> is a subordinating conjunction — it introduces a dependent (adverb) clause showing reason/cause: 'I stayed home because it rained.' It creates a complex sentence, not a connection between two independent clauses like conjunctive adverbs do."
+ ]},
+
+{t:"Parts of Speech — Prepositions",
+ q:"Which sentence uses a preposition?",
+ c:["Run fast.","Sit under the tree.","She smiled.","Wow!"],
+ a:1,
+ ae:"<strong>'Sit under the tree'</strong> contains the preposition <strong>under</strong> — it shows the spatial relationship between where someone sits ('under') and the reference point ('the tree'). Prepositions establish relationships of place, time, direction, or manner between nouns/pronouns and other sentence elements.",
+ ce:[
+   "'Run fast' — <strong>fast</strong> is an adverb of manner modifying the verb 'run.' There is no preposition in this sentence; 'fast' answers 'how?' not 'where?' or 'when?'",
+   "'Sit under the tree' — <strong>under</strong> is a preposition indicating spatial position (below the tree). It introduces the prepositional phrase 'under the tree,' which functions as an adverb of place modifying 'sit.'",
+   "'She smiled' — this sentence contains only a subject ('She') and an intransitive verb ('smiled'). No preposition is needed or present.",
+   "'Wow!' is an interjection expressing sudden emotion or surprise. It is a single-word exclamation with no grammatical relationship to other sentence elements; it contains no preposition."
+ ]},
+
+{t:"Conjunctions",
+ q:"Which conjunction belongs to FANBOYS?",
+ c:["Because","Although","And","Since"],
+ a:2,
+ ae:"<strong>And</strong> is one of the seven FANBOYS coordinating conjunctions: <strong>F</strong>or, <strong>A</strong>nd, <strong>N</strong>or, <strong>B</strong>ut, <strong>O</strong>r, <strong>Y</strong>et, <strong>S</strong>o. Coordinating conjunctions join grammatically equal elements (words, phrases, independent clauses) and do not subordinate one element to another.",
+ ce:[
+   "<strong>Because</strong> is a subordinating conjunction — it introduces a dependent adverb clause of reason ('I stayed because it rained'). It creates a complex sentence and is not a FANBOYS member.",
+   "<strong>Although</strong> is a subordinating conjunction of concession ('Although it rained, we went out'). It also creates complex sentences with a dependent clause — not part of the FANBOYS group.",
+   "<strong>And</strong> is the second FANBOYS member (F-<strong>A</strong>-N-B-O-Y-S). It is a coordinating conjunction expressing addition, used to join words ('bread and butter'), phrases, or independent clauses with equal grammatical weight.",
+   "<strong>Since</strong> is a subordinating conjunction of time or reason ('Since you left, I've been busy'). It introduces dependent clauses and is not a coordinating conjunction in the FANBOYS set."
+ ]},
+
+{t:"Conjunctions",
+ q:"Which conjunction introduces a dependent clause?",
+ c:["But","Or","Because","Yet"],
+ a:2,
+ ae:"<strong>Because</strong> is a subordinating conjunction — it introduces a dependent (subordinate) adverb clause expressing reason/cause: 'She cried because she was hurt.' The dependent clause cannot stand alone as a complete sentence; it depends on the main clause for meaning.",
+ ce:[
+   "<strong>But</strong> is a coordinating conjunction expressing contrast (FANBOYS). It joins two independent clauses: 'I tried, but I failed.' Both clauses can stand alone — no dependency is created.",
+   "<strong>Or</strong> is a coordinating conjunction expressing alternative (FANBOYS): 'You can stay or leave.' It joins grammatically equal elements without creating a dependent relationship.",
+   "<strong>Because</strong> is a subordinating conjunction that introduces a dependent adverb clause: 'They cancelled the game because it rained.' The 'because' clause alone ('because it rained') is not a complete sentence — it is dependent on the main clause.",
+   "<strong>Yet</strong> is a coordinating conjunction expressing contrast (FANBOYS): 'She tried hard, yet she failed.' Both clauses are independent and could stand alone."
+ ]},
+
+{t:"Interjections",
+ q:"Which interjection expresses pain?",
+ c:["Wow!","Ouch!","Hey!","Alas!"],
+ a:1,
+ ae:"<strong>Ouch!</strong> is the conventional English interjection that expresses sudden physical pain. Interjections are words that express strong emotion and have no grammatical connection to the rest of the sentence. 'Ouch' is specifically associated with pain from injury or sharp physical sensation.",
+ ce:[
+   "<strong>Wow!</strong> expresses surprise, admiration, or amazement — not pain: 'Wow! That's incredible!' It is an exclamation of pleasant or overwhelming surprise, not physical discomfort.",
+   "<strong>Ouch!</strong> expresses sudden pain or discomfort: 'Ouch! I stubbed my toe!' It is the standard English interjection for pain reactions. This is the correct answer.",
+   "<strong>Hey!</strong> is used to attract someone's attention, express surprise, or in informal greetings: 'Hey! Come here!' or 'Hey, that's not fair!' It does not primarily express pain.",
+   "<strong>Alas!</strong> expresses grief, sorrow, pity, or regret about a situation — not physical pain: 'Alas, we have failed.' It is a more formal/literary interjection associated with lamentation."
+ ]},
+
+{t:"Determiners & Articles",
+ q:"Which determiner shows possession?",
+ c:["This","Those","My","Many"],
+ a:2,
+ ae:"<strong>My</strong> is a possessive determiner (also called a possessive adjective) — it precedes a noun and indicates that the noun belongs to the speaker: 'my book,' 'my friend.' Other possessive determiners: your, his, her, its, our, their.",
+ ce:[
+   "<strong>This</strong> is a demonstrative determiner — it points to something near the speaker: 'this book.' Demonstratives indicate spatial or conceptual proximity/distance, not possession.",
+   "<strong>Those</strong> is a demonstrative determiner indicating things far from the speaker (plural): 'those books.' Like 'this,' it shows reference/pointing, not ownership.",
+   "<strong>My</strong> is a possessive determiner showing that the following noun belongs to or is associated with the first person ('I'): 'my car,' 'my opinion.' This is the correct answer.",
+   "<strong>Many</strong> is a quantifier determiner indicating a large (unspecified) number: 'many students.' It expresses quantity, not possession or specific reference."
+ ]},
+
+{t:"Determiners & Articles",
+ q:"Which article is used before vowel sounds?",
+ c:["A","An","The","Some"],
+ a:1,
+ ae:"<strong>An</strong> is the indefinite article used before words that begin with a vowel <em>sound</em> (not necessarily a vowel letter): an apple, an hour (h is silent), an honest man. The distinction between 'a' and 'an' is phonological — it is about sound, not spelling.",
+ ce:[
+   "<strong>A</strong> is the indefinite article used before words beginning with a consonant <em>sound</em>: a cat, a university (starts with 'you' sound), a European. 'A' and 'an' are both indefinite articles; only 'an' is used before vowel sounds.",
+   "<strong>An</strong> is the indefinite article used before vowel sounds: an egg, an umbrella, an hour, an MBA. The rule is phonological — 'an' before vowel sounds, 'a' before consonant sounds.",
+   "<strong>The</strong> is the definite article — used for specific, already-identified nouns. It can appear before both vowel and consonant sounds: the apple, the car. Its function is definiteness, not phonological conditioning.",
+   "<strong>Some</strong> is an indefinite quantifier/article used with plural countable nouns or uncountable nouns: 'some books,' 'some water.' It does not follow the vowel-sound rule and is not the specific article used before vowel sounds."
+ ]},
+
+{t:"Sentence Types",
+ q:"Which sentence is simple?",
+ c:["The dog barked.","I studied and she cooked.","Because it rained, we stayed home.","The boy who cried apologized."],
+ a:0,
+ ae:"<strong>'The dog barked'</strong> is a simple sentence — it contains exactly one independent clause with one subject ('The dog') and one predicate ('barked'). A simple sentence expresses a complete thought with minimal structure: Subject + Verb, with no dependent clauses or coordinating independent clauses.",
+ ce:[
+   "<strong>'The dog barked'</strong> is a simple sentence — one independent clause (one subject + one predicate). It is the most basic sentence structure and expresses a complete thought without subordination or coordination of full clauses.",
+   "<strong>'I studied and she cooked'</strong> is a compound sentence — two independent clauses ('I studied' and 'she cooked') joined by the coordinating conjunction 'and.' A compound sentence requires at least two independent clauses.",
+   "<strong>'Because it rained, we stayed home'</strong> is a complex sentence — one independent clause ('we stayed home') and one dependent clause introduced by the subordinating conjunction 'because.'",
+   "<strong>'The boy who cried apologized'</strong> is a complex sentence — the main clause 'The boy apologized' contains an embedded relative (adjective) clause 'who cried' modifying 'the boy.'"
+ ]},
+
+{t:"Sentence Types",
+ q:"Which sentence is compound?",
+ c:["The cat slept.","The baby cried because she was hungry.","I sang and he danced.","Although tired, she worked."],
+ a:2,
+ ae:"<strong>'I sang and he danced'</strong> is a compound sentence — two independent clauses ('I sang' and 'he danced') joined by the coordinating conjunction 'and.' Both clauses could stand alone as complete sentences. A compound sentence = Independent Clause + Coordinating Conjunction + Independent Clause.",
+ ce:[
+   "<strong>'The cat slept'</strong> is a simple sentence — one subject and one predicate, no additional clauses. There is nothing compound about it.",
+   "<strong>'The baby cried because she was hungry'</strong> is a complex sentence — the dependent clause 'because she was hungry' is introduced by the subordinating conjunction 'because' and cannot stand alone.",
+   "<strong>'I sang and he danced'</strong> is a compound sentence — 'I sang' (IC) + 'and' (CC) + 'he danced' (IC). Both parts are independent clauses that could stand alone.",
+   "<strong>'Although tired, she worked'</strong> is a complex sentence — 'although' is a subordinating conjunction introducing a dependent clause. The participial/adverbial phrase 'although tired' modifies the main clause."
+ ]},
+
+{t:"Sentence Types",
+ q:"Which sentence is complex?",
+ c:["I ran quickly.","The teacher smiled.","Because it rained, classes were suspended.","She sings and dances."],
+ a:2,
+ ae:"<strong>'Because it rained, classes were suspended'</strong> is a complex sentence — it contains one independent clause ('classes were suspended') and one dependent adverb clause ('Because it rained') introduced by the subordinating conjunction 'because.' The dependent clause cannot stand alone.",
+ ce:[
+   "<strong>'I ran quickly'</strong> is a simple sentence — one independent clause with subject (I) and verb (ran), plus the adverb 'quickly.' No dependent clause is present.",
+   "<strong>'The teacher smiled'</strong> is a simple sentence — subject (The teacher) + intransitive verb (smiled). No dependent clauses, no coordination of full clauses.",
+   "<strong>'Because it rained, classes were suspended'</strong> is complex — the subordinating conjunction 'because' creates a dependent clause that is grammatically subordinate to the main clause.",
+   "<strong>'She sings and dances'</strong> is a simple sentence with a compound predicate (two verbs sharing one subject). This is not a compound sentence because there is only one subject; both verbs belong to the same independent clause."
+ ]},
+
+{t:"Sentence Types",
+ q:"Which sentence is imperative?",
+ c:["The dog barked.","Are you okay?","Please close the door.","What a beautiful day!"],
+ a:2,
+ ae:"<strong>'Please close the door'</strong> is an imperative sentence — it gives a command or polite request. Imperative sentences typically have an implied second-person subject ('you') that is not explicitly stated. 'Please' softens the command into a polite request without changing its imperative nature.",
+ ce:[
+   "<strong>'The dog barked'</strong> is a declarative sentence — it makes a statement of fact. Declarative sentences end with a period and simply report or describe.",
+   "<strong>'Are you okay?'</strong> is an interrogative sentence — it asks a question and ends with a question mark. Interrogative sentences seek information or confirmation.",
+   "<strong>'Please close the door'</strong> is an imperative sentence — it issues a command or polite request. The subject 'you' is understood but omitted. 'Please' is a politeness marker.",
+   "<strong>'What a beautiful day!'</strong> is an exclamatory sentence — it expresses strong emotion or feeling and ends with an exclamation mark. It is not commanding anyone to do anything."
+ ]},
+
+{t:"Clauses",
+ q:"What is a clause?",
+ c:["A group of unrelated words","A word with no meaning","A group of words with a subject and verb","A sentence fragment"],
+ a:2,
+ ae:"A <strong>clause</strong> is a group of words that contains both a subject and a finite (conjugated) verb. This distinguishes clauses from phrases (which lack a subject-verb pair). Clauses can be independent (expressing a complete thought) or dependent (requiring a main clause for meaning).",
+ ce:[
+   "<strong>'A group of unrelated words'</strong> describes a word salad — not a clause. A clause requires grammatical structure: specifically a subject and a predicate that work together to express a proposition.",
+   "<strong>'A word with no meaning'</strong> is not a grammatical term at all. Every word has meaning; and a clause is a multi-word structure, not a single word.",
+   "<strong>'A group of words with a subject and verb'</strong> is the precise definition of a clause. This subject-verb core is what distinguishes clauses from phrases (no subject-verb pair) and from word lists (no grammatical structure).",
+   "<strong>'A sentence fragment'</strong> is an incomplete sentence — it may lack a subject, a verb, or a complete thought. Not all clauses are fragments; in fact, independent clauses are complete sentences, not fragments."
+ ]},
+
+{t:"Clauses",
+ q:"Which clause expresses a complete thought?",
+ c:["Dependent clause","Relative clause","Independent clause","Subordinate clause"],
+ a:2,
+ ae:"An <strong>independent clause</strong> expresses a complete, grammatically self-sufficient thought — it can stand alone as a sentence: 'The sun rises in the east.' It has a subject and verb and does not depend on another clause for its meaning.",
+ ce:[
+   "A <strong>dependent clause</strong> (= subordinate clause) does not express a complete thought on its own — it relies on a main clause for meaning: 'because she was tired' (dependent) requires 'She left early' (main) to be complete.",
+   "A <strong>relative clause</strong> is a type of dependent clause introduced by a relative pronoun (who, which, that): 'the book that I read.' It modifies a noun but cannot stand alone — it is a subset of dependent clauses.",
+   "An <strong>independent clause</strong> is grammatically complete and can stand alone as a sentence: 'She laughed.' It expresses a complete thought with a subject and predicate.",
+   "A <strong>subordinate clause</strong> is another name for a dependent clause — it is grammatically 'below' (subordinate to) the main clause and cannot stand alone. This is the same as choice A."
+ ]},
+
+{t:"Grammar — Agreement",
+ q:"Which sentence follows correct subject-verb agreement?",
+ c:["She walk to school.","They runs daily.","He studies hard.","We was happy."],
+ a:2,
+ ae:"<strong>'He studies hard'</strong> demonstrates correct subject-verb agreement. The third-person singular subject 'He' requires the third-person singular verb form 'studies' (base + -s). This is the fundamental rule: singular subject → singular verb (with -s for third person); plural subject → plural verb (no -s).",
+ ce:[
+   "<strong>'She walk to school'</strong> is incorrect — the singular subject 'She' (3rd person singular) requires 'walks' (with -s), not 'walk.' The omission of -s violates subject-verb agreement.",
+   "<strong>'They runs daily'</strong> is incorrect — the plural subject 'They' requires the plural verb form 'run' (without -s). Only third-person singular subjects (he, she, it) take the -s ending.",
+   "<strong>'He studies hard'</strong> is correct — 'He' (3rd person singular) → 'studies' (3rd person singular present). The -s/-es ending on present-tense verbs marks 3rd person singular agreement.",
+   "<strong>'We was happy'</strong> is incorrect — the plural subject 'We' requires the plural form 'were,' not the singular 'was.' ('Was' is correct for 'I,' 'he,' 'she,' 'it.')"
+ ]},
+
+{t:"Writing Types",
+ q:"Which writing type focuses on imagination?",
+ c:["Technical writing","Creative writing","Business writing","Academic writing"],
+ a:1,
+ ae:"<strong>Creative writing</strong> is the branch of writing that uses imagination, inventiveness, and artistic expression as its primary tools. It encompasses fiction, poetry, drama, personal essays, and creative non-fiction — prioritizing aesthetic effect and emotional resonance over strict factual reporting.",
+ ce:[
+   "<strong>Technical writing</strong> focuses on clarity, precision, and usability in explaining complex technical information: manuals, reports, specifications. Imagination is subordinated to accuracy and the reader's need for clear instructions.",
+   "<strong>Creative writing</strong> harnesses imagination as its primary resource — inventing characters, worlds, plots, images, and emotions to produce literary works that engage readers aesthetically and emotionally.",
+   "<strong>Business writing</strong> focuses on professional communication: emails, memos, proposals, reports. It prioritizes clarity, brevity, and professional tone over imaginative expression.",
+   "<strong>Academic writing</strong> emphasizes analysis, argumentation, evidence, and citation. It follows strict conventions of scholarly discourse and prioritizes intellectual rigor over imaginative freedom."
+ ]},
+
+{t:"Academic Writing",
+ q:"Which academic writing type summarizes and critiques a book?",
+ c:["Essay","Journal","Book Review","Synthesis"],
+ a:2,
+ ae:"A <strong>book review</strong> is an academic writing form that both summarizes a book's content (what the book is about) and critiques it (evaluating its strengths, weaknesses, significance, and contribution to the field). It requires the reviewer to engage critically with the author's argument and methods.",
+ ce:[
+   "An <strong>essay</strong> is a flexible academic form that develops and argues a specific thesis or perspective. While essays may discuss books, their primary purpose is to develop the writer's own argument — not specifically to summarize and evaluate a single published book.",
+   "A <strong>journal</strong> in academic contexts can refer to a scholarly periodical (e.g., the Journal of Linguistics) or a personal reflective writing diary. Neither form is specifically designed to summarize and critique a book.",
+   "A <strong>book review</strong> serves the dual function of synopsis and critique — the reviewer explains what the book argues and then evaluates whether and how well it succeeds. This is its defining purpose in academic discourse.",
+   "A <strong>synthesis</strong> integrates information and arguments from multiple sources to present a unified analysis or argument. While it may draw on books, it differs from a book review by combining many sources rather than evaluating a single work."
+ ]},
+
+{t:"Research",
+ q:"What is the first step in research?",
+ c:["Collecting data","Reviewing literature","Identifying the research problem","Analyzing data"],
+ a:2,
+ ae:"<strong>Identifying the research problem</strong> is the foundational first step. Before any data can be collected or literature reviewed in a targeted way, the researcher must determine what specific problem, question, or gap in knowledge the study will address. Without a clearly defined problem, the research has no direction or purpose.",
+ ce:[
+   "<strong>Collecting data</strong> is typically the third or fourth step in the research process — it comes after identifying the problem, reviewing related literature, and designing the methodology. You cannot collect data without knowing what you are studying.",
+   "<strong>Reviewing the literature</strong> is an essential early step that usually comes second — after identifying the problem. The literature review informs the researcher about what is already known and helps refine the research question.",
+   "<strong>Identifying the research problem</strong> is the first and most critical step. It defines the scope, purpose, and direction of the entire research project. All subsequent steps flow from this initial identification.",
+   "<strong>Analyzing data</strong> is one of the final steps — it comes after data collection. You cannot analyze data that has not yet been collected, which cannot happen until the problem, literature, and methodology are established."
+ ]},
+
+{t:"Research",
+ q:"Which research type uses numbers and statistics?",
+ c:["Qualitative","Quantitative","Phenomenological","Historical"],
+ a:1,
+ ae:"<strong>Quantitative research</strong> collects and analyzes numerical data using statistical methods. It tests hypotheses, measures variables, and seeks generalizable conclusions through numbers — surveys with Likert scales, experimental measurements, statistical correlations, and so on.",
+ ce:[
+   "<strong>Qualitative research</strong> collects non-numerical data — words, images, observations, interviews — and seeks to understand experiences, meanings, and phenomena in depth. It does not primarily use statistics.",
+   "<strong>Quantitative research</strong> uses numbers and statistics to measure, describe, and explain phenomena. It values objectivity, replicability, and generalizability achieved through mathematical analysis of data.",
+   "<strong>Phenomenological research</strong> is a qualitative approach that explores the lived experience of participants — how they subjectively experience a particular phenomenon. It uses interviews and thick description, not numbers.",
+   "<strong>Historical research</strong> investigates past events through documents, records, and artifacts to understand what happened and why. While it may cite dates and figures, it does not primarily rely on statistical analysis."
+ ]},
+
+{t:"Research",
+ q:"Which research focuses on culture?",
+ c:["Experimental","Correlational","Ethnographic","Applied"],
+ a:2,
+ ae:"<strong>Ethnographic research</strong> is the qualitative method that focuses on studying culture — the beliefs, behaviors, practices, values, and social structures of specific human groups or communities. Ethnographers typically conduct fieldwork through prolonged immersion, observation, and interviews within the community studied.",
+ ce:[
+   "<strong>Experimental research</strong> tests causal hypotheses by manipulating independent variables under controlled conditions and measuring the effect on dependent variables. It focuses on causation and control, not on cultural description.",
+   "<strong>Correlational research</strong> examines the statistical relationship between two or more variables without manipulating them. It determines whether variables co-vary, not the cultural practices of a community.",
+   "<strong>Ethnographic research</strong> is rooted in cultural anthropology and focuses on describing and understanding the culture of a specific group from within — using participant observation, interviews, and field notes to capture the insider perspective.",
+   "<strong>Applied research</strong> aims to solve specific practical problems rather than generate theoretical knowledge. While applied research can study culture, it is defined by its problem-solving orientation, not by cultural focus."
+ ]},
+
+{t:"Research",
+ q:"Which data collection method involves direct watching?",
+ c:["Interview","Observation","Survey","Focus group"],
+ a:1,
+ ae:"<strong>Observation</strong> is the data collection method that involves the researcher directly watching participants in their natural environment to record behaviors, interactions, and events as they occur. It can be participant (researcher joins the group) or non-participant (researcher remains external).",
+ ce:[
+   "<strong>Interview</strong> is a data collection method involving structured or unstructured verbal questioning — the researcher asks questions and the participant answers. The researcher listens and records responses, not behaviors.",
+   "<strong>Observation</strong> involves systematic, purposeful watching and recording of behavior as it naturally occurs. It is the method most directly concerned with 'direct watching' — hence its name.",
+   "<strong>Survey</strong> is a data collection method that uses questionnaires or structured forms to collect self-reported information from a sample. Participants answer written or oral questions; the researcher does not observe them directly.",
+   "<strong>Focus group</strong> is a group discussion facilitated by a moderator to gather qualitative data on participants' perceptions and opinions. While the moderator observes the discussion, the primary method is guided group conversation, not systematic behavioral observation."
+ ]},
+
+{t:"Academic Writing",
+ q:"What is a thesis statement?",
+ c:["A random sentence","The focus of the paper","A bibliography","A conclusion"],
+ a:1,
+ ae:"A <strong>thesis statement</strong> is the central argument or main claim of an academic paper — it is the controlling idea that the entire essay develops, supports, and proves. It typically appears near the end of the introduction, is specific and arguable, and guides every paragraph that follows.",
+ ce:[
+   "<strong>'A random sentence'</strong> is incorrect — a thesis statement is a deliberate, carefully constructed sentence. It is the most important sentence in an academic paper and must be specific, arguable, and focused.",
+   "<strong>The focus of the paper</strong> — the thesis statement is precisely this: the central claim or position that the paper argues. Every body paragraph should support, develop, or prove this statement.",
+   "<strong>A bibliography</strong> is a list of sources cited in or consulted for the paper. It appears at the end, not at the beginning, and does not make an argument — it documents sources.",
+   "<strong>A conclusion</strong> is the final section of a paper that restates the thesis, summarizes key points, and offers a final insight. It is not the thesis statement itself, though it references it."
+ ]},
+
+{t:"Research",
+ q:"Which section summarizes the entire research?",
+ c:["Methodology","Introduction","Abstract","Recommendation"],
+ a:2,
+ ae:"The <strong>abstract</strong> is a concise summary (typically 150–250 words) of the entire research paper — it condenses the research problem, methodology, key findings, and conclusions into a brief overview. It appears before the introduction and allows readers to quickly assess whether the paper is relevant to their interests.",
+ ce:[
+   "The <strong>methodology</strong> section describes how the research was conducted — research design, participants, instruments, data collection, and analysis procedures. It does not summarize the whole paper; it only explains the process.",
+   "The <strong>introduction</strong> establishes the context, background, research problem, and thesis or purpose of the study. It prepares the reader for what follows but does not summarize the entire paper including results.",
+   "The <strong>abstract</strong> is the comprehensive summary of the whole research — problem, method, findings, and conclusions — condensed into a brief standalone paragraph at the very beginning of the paper.",
+   "The <strong>recommendation</strong> section appears near the end and offers suggestions for future research or practice based on the study's findings. It looks forward, not backward at the whole study."
+ ]},
+
+{t:"Communication",
+ q:"Which communication function provides emotional release?",
+ c:["Control","Motivation","Emotional expression","Information"],
+ a:2,
+ ae:"The <strong>emotional expression</strong> function of communication allows individuals to share feelings, frustrations, joys, and sorrows — providing psychological relief and social bonding. Sharing emotions through language is cathartic and essential for mental health and interpersonal connection.",
+ ce:[
+   "<strong>Control</strong> as a communication function means using language to regulate, direct, or influence others' behavior — through commands, rules, persuasion, or authority. It is about managing behavior, not releasing emotion.",
+   "<strong>Motivation</strong> is the function of communication that stimulates, encourages, or inspires action — through praise, rewards, goal-setting, or inspiring rhetoric. It aims to energize behavior, not release feelings.",
+   "<strong>Emotional expression</strong> is the function that enables people to communicate their inner feelings — to vent frustrations, share happiness, express grief, or connect emotionally with others. This is the cathartic and relational dimension of communication.",
+   "<strong>Information</strong> as a communication function involves transmitting facts, data, instructions, or knowledge. It is cognitive and referential — conveying content about the world, not releasing emotional states."
+ ]},
+
+{t:"Communication",
+ q:"Which communication element sends the message?",
+ c:["Receiver","Noise","Sender","Channel"],
+ a:2,
+ ae:"The <strong>sender</strong> (also called the source or encoder) is the communication element that originates and transmits the message. The sender has an idea or intention, encodes it into a message, and transmits it through a channel to a receiver. The sender is the starting point of any communicative act.",
+ ce:[
+   "The <strong>receiver</strong> is the opposite of the sender — it is the person or entity at the destination who receives, decodes, and interprets the message. The receiver is the endpoint of communication.",
+   "<strong>Noise</strong> is any interference or barrier that disrupts or distorts communication — physical noise (loud sounds), semantic noise (unclear words), or psychological noise (biases). Noise does not send messages; it impedes them.",
+   "The <strong>sender</strong> (source/encoder) creates the message by converting an idea into a signal (words, gestures, written text) and transmits it. The sender is the origin of the communicative act.",
+   "The <strong>channel</strong> is the medium or pathway through which the message travels — spoken word (air waves), written text (paper/screen), visual signal. The channel carries the message but does not send it."
+ ]},
+
+{t:"Communication",
+ q:"Which communication element refers to interference?",
+ c:["Feedback","Noise","Encoding","Context"],
+ a:1,
+ ae:"<strong>Noise</strong> in communication theory refers to any interference, distortion, or barrier that prevents the message from being accurately received and understood. Shannon and Weaver introduced this concept in their 1949 mathematical model. Noise can be physical (background sounds), semantic (ambiguous words), or psychological (prejudices, emotions).",
+ ce:[
+   "<strong>Feedback</strong> is the receiver's response or reaction to the sender's message — it is the reverse communication that allows the sender to know whether the message was received and understood. It is not interference.",
+   "<strong>Noise</strong> is any factor that interferes with or distorts the communication process. In Shannon-Weaver's model, it was originally physical (static in a phone line), but the concept has been extended to semantic, cultural, and psychological interference.",
+   "<strong>Encoding</strong> is the process by which the sender translates an idea into a communicable message — selecting words, tone, and format. It is a productive process of message creation, not interference.",
+   "<strong>Context</strong> refers to the physical, social, cultural, or situational environment in which communication occurs. Context shapes the meaning of messages but does not interfere with transmission — it is a frame for interpretation."
+ ]},
+
+{t:"Communication",
+ q:"Which is one of the 7 C's of communication?",
+ c:["Confusing","Concrete","Complicated","Crowded"],
+ a:1,
+ ae:"<strong>Concrete</strong> is one of the 7 C's of effective communication. The 7 C's are: <strong>C</strong>lear, <strong>C</strong>oncise, <strong>C</strong>oncrete, <strong>C</strong>orrect, <strong>C</strong>oherent, <strong>C</strong>omplete, <strong>C</strong>ourteous. 'Concrete' means the message uses specific, definite facts and vivid details rather than vague generalizations.",
+ ce:[
+   "<strong>Confusing</strong> is the opposite of what effective communication should be. Clarity and conciseness are among the 7 C's precisely because confusion is a communication failure, not a principle.",
+   "<strong>Concrete</strong> is the third of the 7 C's — it means using specific, measurable, and vivid language rather than vague abstractions. 'She sold 10 units' is more concrete than 'She sold many units.'",
+   "<strong>Complicated</strong> is also contrary to good communication — the 7 C's advocate conciseness and clarity. Complexity and complication are barriers to effective communication.",
+   "<strong>Crowded</strong> is not one of the 7 C's — in fact, conciseness (the second C) promotes economical use of words, the opposite of crowding communication with unnecessary content."
+ ]},
+
+{t:"Communication",
+ q:"Which model of communication is linear?",
+ c:["Transactional","Interactive","Shannon-Weaver","Circular"],
+ a:2,
+ ae:"The <strong>Shannon-Weaver model</strong> (1949) is the original linear communication model — it describes communication as a one-way process: Sender → Encoder → Channel → Decoder → Receiver (with noise as interference). There is no feedback loop, making it purely linear. It was originally designed to model telephone signal transmission.",
+ ce:[
+   "The <strong>Transactional model</strong> views communication as a simultaneous, two-way exchange where both parties are simultaneously sender and receiver. It is non-linear and recognizes the dynamic, interactive nature of human communication.",
+   "The <strong>Interactive model</strong> (Schramm, 1954) adds feedback to the linear model, making it two-directional. Sender sends message → Receiver responds with feedback → completing a cycle. It is bidirectional, not linear.",
+   "The <strong>Shannon-Weaver model</strong> is the classic linear model — a one-directional flow from source to destination. Originally developed for engineering purposes (Bell Telephone Laboratories), it does not account for feedback or simultaneous communication.",
+   "A <strong>Circular model</strong> emphasizes the ongoing, cyclical nature of communication — sender and receiver roles alternate continuously, and feedback is integral. It is the opposite of linear."
+ ]},
+
+{t:"Listening",
+ q:"Which listening stage involves understanding the message?",
+ c:["Hearing","Responding","Comprehending","Remembering"],
+ a:2,
+ ae:"<strong>Comprehending</strong> (also called understanding) is the stage of listening where the listener assigns meaning to the sounds received — making sense of the message by processing vocabulary, grammar, and context. The typical stages of listening are: Receiving → Understanding/Comprehending → Evaluating → Responding → Remembering.",
+ ce:[
+   "<strong>Hearing</strong> is the first, most basic stage — the physiological process of receiving sound waves through the ear. It is passive and automatic; no meaning is assigned yet. Hearing is necessary but not sufficient for communication.",
+   "<strong>Responding</strong> is a later stage — the listener reacts or replies to the message after it has been heard, comprehended, and evaluated. It provides feedback to the sender.",
+   "<strong>Comprehending</strong> is the cognitive stage of assigning meaning — understanding what the words mean, following the structure of the argument, grasping the speaker's intent. This is active, not passive like hearing.",
+   "<strong>Remembering</strong> is the stage of retaining the information from the message in short-term or long-term memory. It follows comprehension — you must understand something before you can store it meaningfully."
+ ]},
+
+{t:"Non-verbal Communication",
+ q:"Which is an example of kinesics?",
+ c:["Touch","Eye contact","Body gestures","Smell"],
+ a:2,
+ ae:"<strong>Kinesics</strong> is the study of body movement as communication — it encompasses gestures, posture, facial expressions, and body movement. <strong>Body gestures</strong> (waving, pointing, shrugging) are the most typical examples. The term was coined by anthropologist Ray Birdwhistell in 1952.",
+ ce:[
+   "<strong>Touch</strong> is the domain of <strong>haptics</strong> — the study of communication through physical touch (handshakes, hugs, pats on the back). It is a separate category from kinesics.",
+   "<strong>Eye contact</strong> specifically belongs to <strong>oculesics</strong> — the study of eye behavior in communication (gaze, blinking, pupil dilation). While it involves head and eye movement, it is typically classified separately from kinesics.",
+   "<strong>Body gestures</strong> are the core subject of <strong>kinesics</strong> — deliberate or unconscious movement of the body (hands, arms, head, trunk) to communicate meaning. Birdwhistell's kinesics includes gestures, posture, and movement.",
+   "<strong>Smell</strong> belongs to <strong>olfactics</strong> — the study of how scent and smell function in communication and social interaction (perfume, body odor, environmental scents). It is not kinesics."
+ ]},
+
+{t:"Multimodal Communication",
+ q:"Which multimodal text combines images and words?",
+ c:["Dictionary","Comic book","Notebook","Receipt"],
+ a:1,
+ ae:"A <strong>comic book</strong> is a classic multimodal text — it integrates sequential visual images (illustrations, panels) with written text (dialogue in speech bubbles, narration boxes, sound effects) to tell a story. Neither the images nor the words alone carry the full meaning; both modes work together.",
+ ce:[
+   "A <strong>dictionary</strong> is primarily a verbal text — it uses words to define words. While some dictionaries include illustrations, a dictionary is fundamentally a linguistic text, not a multimodal one combining images and words as equal meaning-making modes.",
+   "A <strong>comic book</strong> is the quintessential multimodal text — image and text are inseparable and equally essential. The story requires both visual panels and written dialogue/narration to convey meaning; neither alone is sufficient.",
+   "A <strong>notebook</strong> is a general-purpose writing tool — it contains whatever the user writes or draws. In itself it is not a specific text type that systematically combines images and words as co-equal meaning-making modes.",
+   "A <strong>receipt</strong> is primarily a functional text recording a financial transaction through printed words and numbers. While it may have a store logo (image), the image is incidental — the text is primary and the receipt is not designed as a multimodal composition."
+ ]},
+
+{t:"Linguistics — Branches",
+ q:"Which branch of linguistics studies meaning?",
+ c:["Syntax","Semantics","Morphology","Phonology"],
+ a:1,
+ ae:"<strong>Semantics</strong> is the branch of linguistics dedicated to the study of meaning — lexical meaning (word meanings), compositional meaning (how words combine into meaningful sentences), and the relationship between language and the world. It investigates synonymy, antonymy, polysemy, entailment, and reference.",
+ ce:[
+   "<strong>Syntax</strong> studies the rules governing the structure and arrangement of words into well-formed sentences. It is concerned with grammatical relationships and sentence organization — not with what sentences mean.",
+   "<strong>Semantics</strong> is the science of meaning in language — studying how words, phrases, and sentences represent concepts and facts about the world. It analyzes meaning relationships (synonymy, antonymy, hyponymy) and truth conditions.",
+   "<strong>Morphology</strong> studies the internal structure of words — how morphemes (prefixes, roots, suffixes) combine to form words and how word formation processes work. It deals with form, not meaning per se.",
+   "<strong>Phonology</strong> studies the abstract, systematic organization of sounds in a language — the phoneme inventory, phonotactic constraints, and prosodic patterns. It is concerned with sound systems, not meaning."
+ ]},
+
+{t:"Linguistics — Branches",
+ q:"Which branch studies sentence structure?",
+ c:["Semantics","Syntax","Pragmatics","Morphology"],
+ a:1,
+ ae:"<strong>Syntax</strong> is the branch of linguistics that studies the rules, principles, and processes governing how words are combined to form grammatical phrases, clauses, and sentences. It investigates constituency, grammatical relations, phrase structure, and transformational rules.",
+ ce:[
+   "<strong>Semantics</strong> studies meaning — what words and sentences mean — not how they are structurally arranged. The difference: 'Colorless green ideas sleep furiously' is syntactically well-formed (Chomsky's example) but semantically anomalous.",
+   "<strong>Syntax</strong> is the study of sentence structure — the rules determining which word orders are grammatical, how phrases are nested, and what grammatical relationships hold between constituents. It is the architecture of sentences.",
+   "<strong>Pragmatics</strong> studies how context shapes meaning — speech acts, implicature, deixis, and the gap between what is said and what is meant. It goes beyond the sentence to the use of language in social contexts.",
+   "<strong>Morphology</strong> studies word-level structure — how morphemes combine within words (prefixes, roots, suffixes). It operates below the sentence level, whereas syntax operates at and above the word level."
+ ]},
+
+{t:"Linguistics — Branches",
+ q:"Which branch studies sound systems?",
+ c:["Syntax","Morphology","Phonology","Semantics"],
+ a:2,
+ ae:"<strong>Phonology</strong> studies the abstract, cognitive organization of sounds in a language — the phoneme inventory, distinctive features, phonotactic constraints (which sounds can combine), syllable structure, and prosodic patterns (stress, tone, intonation). It is the mental grammar of sound.",
+ ce:[
+   "<strong>Syntax</strong> studies sentence structure — how words and phrases combine into grammatical sentences. It operates above the word level and has nothing to do with the sound system.",
+   "<strong>Morphology</strong> studies word structure — how morphemes combine to form words. It is closely related to phonology (morphophonology) but its primary focus is on meaningful units, not sound organization.",
+   "<strong>Phonology</strong> is the study of sound systems — the abstract mental organization of sounds that allows speakers to distinguish meanings (phonemes), predict sound distributions (allophones), and produce well-formed syllables.",
+   "<strong>Semantics</strong> studies meaning. It may intersect with sound symbolism (onomatopoeia), but its core concern is the relationship between linguistic forms and meaning, not sound organization."
+ ]},
+
+{t:"Linguistics — Branches",
+ q:"Which branch studies word formation?",
+ c:["Morphology","Syntax","Semantics","Pragmatics"],
+ a:0,
+ ae:"<strong>Morphology</strong> is the branch of linguistics that studies morphemes (the smallest meaningful units) and the rules governing word formation — how prefixes, suffixes, roots, and bases combine to create words. It covers derivation (making new words: teach → teacher), inflection (grammatical variation: walk → walked), and other word-building processes.",
+ ce:[
+   "<strong>Morphology</strong> is the study of word structure and word formation. It analyzes how morphemes (prefixes, roots, suffixes) combine to form complex words and how words change form to express grammatical categories.",
+   "<strong>Syntax</strong> studies sentence structure — how words and phrases combine into grammatical sentences. It operates at the level of the sentence and above, not within individual words.",
+   "<strong>Semantics</strong> studies meaning. While it must account for word meanings (lexical semantics), it is not specifically the study of word formation processes (how new words are created).",
+   "<strong>Pragmatics</strong> studies language use in context — speech acts, implicature, deixis. It operates at the level of utterances and discourse, far above the level of word structure."
+ ]},
+
+{t:"Linguistics — Morphology",
+ q:"What is the smallest meaningful unit of language?",
+ c:["Syllable","Sentence","Morpheme","Clause"],
+ a:2,
+ ae:"A <strong>morpheme</strong> is the smallest unit of language that carries meaning or grammatical function. For example, 'unhappiness' contains three morphemes: 'un-' (negation) + 'happy' (root) + '-ness' (nominalization). Morphemes cannot be divided further without losing or destroying their meaning.",
+ ce:[
+   "A <strong>syllable</strong> is a phonological unit of sound organization — a unit of pronunciation, not of meaning. 'Un-' and 'un' (as in uncle) are both single syllables, but only the former is a morpheme with meaning (negation). Syllables are not necessarily meaningful.",
+   "A <strong>sentence</strong> is a complete grammatical unit expressing a full thought — it is composed of many morphemes and is far larger than the smallest meaningful unit. It sits at the top of the grammatical hierarchy.",
+   "A <strong>morpheme</strong> is the smallest meaningful unit — it cannot be divided into smaller parts that still carry meaning. Free morphemes (like 'book') stand alone; bound morphemes (like '-s' for plural) must attach to a base.",
+   "A <strong>clause</strong> is a group of words with a subject and verb — a complex structure built from many morphemes. It is a syntactic unit, not the smallest meaningful unit."
+ ]},
+
+{t:"Linguistics — Morphology",
+ q:"Which morpheme can stand alone?",
+ c:["Bound morpheme","Free morpheme","Suffix","Prefix"],
+ a:1,
+ ae:"A <strong>free morpheme</strong> is a morpheme that can stand alone as an independent word without needing to attach to another form: book, run, happy, car. Free morphemes are the lexical and grammatical words of the language. They contrast with bound morphemes, which must attach to a base (e.g., -ness, un-, -ed).",
+ ce:[
+   "A <strong>bound morpheme</strong> must attach to another morpheme — it cannot stand alone as an independent word. Examples: '-ed' (past tense), 'un-' (negation), '-ness' (nominalization). By definition, bound morphemes are not independent.",
+   "A <strong>free morpheme</strong> can stand alone as a complete word: 'book,' 'walk,' 'quick.' It is the independent word-unit in morphological analysis — distinguishable from bound morphemes that require a host.",
+   "A <strong>suffix</strong> is a type of bound morpheme that attaches to the end of a base word: '-ness' in 'happiness,' '-ly' in 'quickly.' Suffixes cannot stand alone.",
+   "A <strong>prefix</strong> is a type of bound morpheme that attaches to the beginning of a base word: 'un-' in 'unhappy,' 're-' in 'redo.' Prefixes cannot stand alone as independent words."
+ ]},
+
+{t:"Linguistics — Morphology",
+ q:"Which affix is added at the end of a word?",
+ c:["Prefix","Infix","Suffix","Root"],
+ a:2,
+ ae:"A <strong>suffix</strong> is an affix (a bound morpheme) that is added to the end of a word or root: happi-<strong>ness</strong>, quick-<strong>ly</strong>, walk-<strong>ed</strong>, teach-<strong>er</strong>. Suffixes typically change the grammatical category or function of the base word (e.g., adjective 'happy' → noun 'happiness').",
+ ce:[
+   "A <strong>prefix</strong> is an affix added to the <em>beginning</em> of a word: <strong>un</strong>happy, <strong>re</strong>write, <strong>pre</strong>school. It precedes (not follows) the root or base word.",
+   "An <strong>infix</strong> is an affix inserted <em>within</em> a word — a rare phenomenon in English (occurring in expletive insertion like 'abso-blooming-lutely') but common in some languages like Tagalog where infixes are a productive morphological process.",
+   "A <strong>suffix</strong> is added to the <em>end</em> of a word: teach → teacher, walk → walking, dark → darkness. It follows the root and typically modifies the word's grammatical category or meaning.",
+   "A <strong>root</strong> is the core meaningful base of a word — it carries the primary lexical meaning. Roots are not affixes; they are the base to which affixes are attached: 'teach' in 'teacher,' 'happy' in 'unhappiness.'"
+ ]},
+
+{t:"Phonetics — Articulation",
+ q:"Which place of articulation uses both lips?",
+ c:["Dental","Velar","Bilabial","Glottal"],
+ a:2,
+ ae:"<strong>Bilabial</strong> sounds are produced with both lips coming together or approximating. The prefix 'bi-' means 'two' and 'labial' refers to the lips. English bilabial consonants: /p/ (voiceless stop), /b/ (voiced stop), /m/ (nasal). The lips form the constriction that shapes these sounds.",
+ ce:[
+   "<strong>Dental</strong> sounds are produced with the tongue touching or approaching the upper front teeth: /θ/ (voiceless, as in 'think') and /ð/ (voiced, as in 'this'). Only one articulator (the tongue) and the teeth are involved — not both lips.",
+   "<strong>Velar</strong> sounds are produced with the back of the tongue (dorsum) touching the soft palate (velum) at the back of the mouth: /k/, /g/, /ŋ/. The lips play no primary role in velar articulation.",
+   "<strong>Bilabial</strong> sounds use both lips as the primary articulators — 'bi' = two, 'labial' = lip. English bilabials: /p/, /b/, /m/. Both lips work together to create the necessary constriction or closure.",
+   "<strong>Glottal</strong> sounds are produced at the glottis (the space between the vocal folds in the larynx): /h/ (voiceless glottal fricative) and the glottal stop [ʔ]. These sounds are produced deep in the throat, not at the lips."
+ ]},
+
+{t:"Phonetics — Articulation",
+ q:"Which manner of articulation completely blocks airflow?",
+ c:["Fricative","Nasal","Plosive","Glide"],
+ a:2,
+ ae:"A <strong>plosive</strong> (also called a stop) is produced by completely blocking the airstream at some point in the oral cavity, building up pressure, and then releasing it abruptly — creating a 'burst' of sound. English plosives: /p, b/ (bilabial), /t, d/ (alveolar), /k, g/ (velar).",
+ ce:[
+   "A <strong>fricative</strong> involves a narrow (not complete) constriction of the vocal tract that creates turbulent, friction-like airflow: /f, v, s, z, ʃ, ʒ, θ, ð, h/. The airstream is restricted but not completely blocked.",
+   "A <strong>nasal</strong> involves a complete blockage of the oral cavity while the velum (soft palate) lowers to allow air to flow through the nasal passage: /m, n, ŋ/. The oral airflow is blocked, but nasal airflow continues — it is not a total blockage of all airflow.",
+   "A <strong>plosive</strong> (stop) involves complete closure of the oral airway — air builds up behind the closure and then releases explosively: /p, b, t, d, k, g/. This total blockage followed by release is the defining feature of plosives.",
+   "A <strong>glide</strong> (semivowel) involves a very slight narrowing of the vocal tract with smooth, vowel-like movement: /w, j/. The airflow is barely obstructed — glides have the least obstruction of any consonant type."
+ ]},
+
+{t:"Linguistics — Branches",
+ q:"Which field studies context in communication?",
+ c:["Syntax","Pragmatics","Phonology","Morphology"],
+ a:1,
+ ae:"<strong>Pragmatics</strong> is the branch of linguistics that studies how context — including situational factors, shared knowledge, speaker intention, and social relationships — influences the interpretation of language. It goes beyond literal meaning to examine what speakers actually communicate in real contexts.",
+ ce:[
+   "<strong>Syntax</strong> studies the formal rules of sentence structure — constituent order, phrase structure, and grammatical relations. Context plays no role in syntax; it operates on abstract grammatical forms.",
+   "<strong>Pragmatics</strong> is specifically the study of language in context — how utterances are interpreted in light of who is speaking, to whom, where, when, and for what purpose. Speech acts, conversational implicature, and deixis are core pragmatic concepts.",
+   "<strong>Phonology</strong> studies the abstract sound system of a language — phonemes, phonotactics, prosody. While some phonological features are context-sensitive (allophonic variation), phonology itself is not the field concerned with communicative context.",
+   "<strong>Morphology</strong> studies word structure and formation. It operates at the level of morphemes and words — context in the communicative sense is not its concern."
+ ]},
+
+{t:"Linguistics — Semantics",
+ q:"Which semantic relationship refers to words with opposite meanings?",
+ c:["Synonyms","Hyponyms","Antonyms","Hypernyms"],
+ a:2,
+ ae:"<strong>Antonyms</strong> are words that have opposite meanings: hot/cold, love/hate, fast/slow. There are several types: gradable antonyms (admitting of degrees: hot/warm/cool/cold), complementary antonyms (mutually exclusive: alive/dead), and converse antonyms (relational: buy/sell).",
+ ce:[
+   "<strong>Synonyms</strong> are words with the same or very similar meanings: begin/start, happy/joyful, big/large. Synonymy is the relationship of similarity in meaning — the opposite of antonymy.",
+   "<strong>Hyponyms</strong> are words whose meaning is included within a broader category (hypernym). 'Spaniel' is a hyponym of 'dog'; 'dog' is a hyponym of 'animal.' This is a hierarchical relationship, not an oppositional one.",
+   "<strong>Antonyms</strong> are words with opposite or contrasting meanings. Antonymy is one of the most fundamental semantic relations, crucial for organizing the mental lexicon and for stylistic contrast in writing.",
+   "<strong>Hypernyms</strong> (or superordinates) are words whose meaning encompasses narrower terms (hyponyms). 'Animal' is a hypernym of 'dog'; 'dog' is a hypernym of 'spaniel.' This is a hierarchical inclusion relation, not opposition."
+ ]},
+
+{t:"Communication",
+ q:"Which communication type uses spoken words?",
+ c:["Non-verbal","Verbal","Visual","Written only"],
+ a:1,
+ ae:"<strong>Verbal communication</strong> refers to communication using words — whether spoken or written. In the narrower, common usage, 'verbal' often specifically means spoken language: face-to-face conversation, speeches, phone calls, podcasts. Verbal communication contrasts with non-verbal communication (body language, gestures, facial expressions).",
+ ce:[
+   "<strong>Non-verbal communication</strong> is communication that does not use words — it includes body language, facial expressions, gestures (kinesics), eye contact (oculesics), touch (haptics), and use of space (proxemics). Spoken words are absent.",
+   "<strong>Verbal communication</strong> uses words as its primary medium — whether spoken (oral) or written. The question specifies 'spoken words,' making verbal (oral) communication the correct answer.",
+   "<strong>Visual communication</strong> transmits messages through visual elements: images, graphs, charts, symbols, colors, and design. While it may include words, its defining mode is the visual image, not spoken language.",
+   "<strong>'Written only'</strong> is a subcategory of verbal communication that excludes spoken language. This option incorrectly excludes spoken words from verbal communication by defining it only as written."
+ ]}
+];
+
+let state={cur:0,ans:new Array(60).fill(null),filter:'all'};
+
+function getFiltered(){
+  if(state.filter==='all')return Q.map((_,i)=>i);
+  if(state.filter==='unanswered')return Q.map((_,i)=>i).filter(i=>state.ans[i]===null);
+  if(state.filter==='wrong')return Q.map((_,i)=>i).filter(i=>state.ans[i]!==null&&state.ans[i]!==Q[i].a);
+  if(state.filter==='correct')return Q.map((_,i)=>i).filter(i=>state.ans[i]!==null&&state.ans[i]===Q[i].a);
+  return[];
+}
+function setFilter(f,btn){
+  state.filter=f;
+  document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state.cur=0;render();
+}
+function updateStats(){
+  const correct=state.ans.filter((a,i)=>a!==null&&a===Q[i].a).length;
+  const wrong=state.ans.filter((a,i)=>a!==null&&a!==Q[i].a).length;
+  const remain=state.ans.filter(a=>a===null).length;
+  const answered=correct+wrong;
+  document.getElementById('s-correct').textContent=correct;
+  document.getElementById('s-wrong').textContent=wrong;
+  document.getElementById('s-remain').textContent=remain;
+  document.getElementById('prog').style.width=(answered/60*100).toFixed(1)+'%';
+  document.getElementById('prog-label').textContent=answered+' of 60 answered';
+}
+function render(){
+  const fi=getFiltered();
+  const body=document.getElementById('quiz-body');
+  if(fi.length===0){body.innerHTML='<div class="empty-state">No questions in this category.</div>';document.getElementById('nav-counter').textContent='0 / 0';updateStats();return;}
+  state.cur=Math.max(0,Math.min(fi.length-1,state.cur));
+  const qi=fi[state.cur];
+  const q=Q[qi];
+  const ua=state.ans[qi];
+  const answered=ua!==null;
+  const letters=['A','B','C','D'];
+
+  const choicesBtns=q.c.map((ch,ci)=>{
+    let cls='choice';
+    if(answered){if(ci===q.a)cls+=' reveal';else if(ci===ua)cls+=' wrong';}
+    return`<button class="${cls}" onclick="answer(${qi},${ci})" ${answered?'disabled':''}><span class="choice-letter">${letters[ci]}.</span><span>${ch}</span></button>`;
+  }).join('');
+
+  // Build per-choice explanation rows
+  const ceRows=q.ce.map((ex,ci)=>{
+    const cls=ci===q.a?'exp-choice correct-choice':'exp-choice';
+    return`<div class="${cls}"><span class="exp-choice-lbl">${letters[ci]}${ci===q.a?' ✓':''}.</span><span>${ex}</span></div>`;
+  }).join('');
+
+  const expPanel=`<div class="exp-panel ${answered?'show':''}">
+    <div class="exp-answer"><strong>✓ Why the answer is correct:</strong><br>${q.ae}</div>
+    <div class="exp-choices-title">Explanation for each choice</div>
+    <div class="exp-choices">${ceRows}</div>
+  </div>`;
+
+  const status=answered?(ua===q.a?'✓ Correct':'✗ Incorrect'):'Unanswered';
+  body.innerHTML=`<div class="q-card">
+    <div class="q-meta"><span class="q-num">Question ${qi+1}</span><span class="q-status">${status}</span></div>
+    <div class="topic-badge">${q.t}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="choices">${choicesBtns}</div>
+    ${expPanel}
+  </div>`;
+  document.getElementById('nav-counter').textContent=(state.cur+1)+' / '+fi.length;
+  updateStats();
+}
+function answer(qi,choice){
+  state.ans[qi]=choice;
+  const allDone=state.ans.every(a=>a!==null);
+  render();
+  if(allDone){setTimeout(showResult,600);}
+}
+function navigate(dir){
+  const fi=getFiltered();
+  state.cur=Math.max(0,Math.min(fi.length-1,state.cur+dir));
+  render();
+}
+function showResult(){
+  const correct=state.ans.filter((a,i)=>a===Q[i].a).length;
+  const wrong=60-correct;
+  const pct=Math.round(correct/60*100);
+  let msg=pct>=90?'Excellent! Outstanding command of English language and linguistics concepts.':
+          pct>=75?'Very good! Review the items you missed and you will be fully prepared.':
+          pct>=60?'Passing score. Focus on the areas where you struggled most.':
+          'Keep reviewing — go back over the explanations for each question to strengthen your understanding.';
+  document.getElementById('r-score').textContent=correct+'/60';
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=wrong;
+  const rs=document.getElementById('result-screen');
+  rs.style.display='block';
+  rs.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function restart(){
+  state={cur:0,ans:new Array(60).fill(null),filter:'all'};
+  document.getElementById('result-screen').style.display='none';
+  document.querySelectorAll('.filter-pill').forEach((b,i)=>{i===0?b.classList.add('active'):b.classList.remove('active');});
+  window.scrollTo({top:0,behavior:'smooth'});
+  render();
+}
+render();
+</script>
+</body>
+</html>

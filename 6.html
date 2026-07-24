@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brenty's Quizzes 6</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #3d3d5c;
+    --ink-muted: #7a7a9d;
+    --paper: #faf9f6;
+    --paper-warm: #f4f1eb;
+    --accent: #c0392b;
+    --accent-soft: #e8d5d3;
+    --gold: #b8860b;
+    --gold-soft: #f5e6c8;
+    --correct: #1a6e3c;
+    --correct-soft: #d4edda;
+    --wrong: #9b2335;
+    --wrong-soft: #fde8eb;
+    --rule: #e0ddd6;
+    --shadow: 0 2px 20px rgba(26,26,46,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    border-bottom: 4px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .masthead::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 60px,
+      rgba(255,255,255,0.015) 60px,
+      rgba(255,255,255,0.015) 61px
+    );
+    pointer-events: none;
+  }
+
+  .masthead-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .masthead h2 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 1.5rem;
+  }
+
+  .exam-meta {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+  }
+
+  .meta-item span {
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+
+  .score-dashboard {
+    background: var(--paper-warm);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .score-numbers {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .score-chip {
+    text-align: center;
+  }
+
+  .score-chip .val {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 500;
+    display: block;
+    line-height: 1;
+  }
+
+  .score-chip .lbl {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .score-chip.answered .val { color: var(--gold); }
+  .score-chip.correct-c .val { color: var(--correct); }
+  .score-chip.wrong-c .val { color: var(--wrong); }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 3px;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  .btn-submit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.5rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-submit:hover { background: #a93226; }
+  .btn-submit:active { transform: scale(0.98); }
+
+  .main-content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0 1.5rem;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding: 0 0.5rem;
+  }
+
+  .question-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .question-card:hover {
+    border-color: rgba(192,57,43,0.25);
+    box-shadow: var(--shadow);
+  }
+
+  .question-card.answered { border-left: 3px solid var(--gold); }
+  .question-card.revealed-correct { border-left: 3px solid var(--correct); background: #f9fffe; }
+  .question-card.revealed-wrong { border-left: 3px solid var(--wrong); background: #fffafa; }
+
+  .q-header {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .q-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .options {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .option-label:hover:not(.disabled) {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .option-label input[type=radio] { display: none; }
+
+  .option-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    min-width: 18px;
+    margin-top: 2px;
+  }
+
+  .option-label.selected {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    font-weight: 600;
+  }
+
+  .option-label.correct-ans {
+    border-color: var(--correct);
+    background: var(--correct-soft);
+    color: var(--correct);
+    font-weight: 600;
+  }
+
+  .option-label.wrong-ans {
+    border-color: var(--wrong);
+    background: var(--wrong-soft);
+    color: var(--wrong);
+    text-decoration: line-through;
+  }
+
+  .option-label.disabled { cursor: default; pointer-events: none; }
+
+  .explanation-box {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--paper-warm);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 3px 3px 0;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .explanation-box.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  .expl-head {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .result-panel {
+    display: none;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+
+  .result-panel.visible { display: block; animation: fadeIn 0.5s ease; }
+
+  .result-grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .result-stat .n {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 500;
+    display: block;
+  }
+
+  .result-stat .t {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .result-stat.g .n { color: #2ecc71; }
+  .result-stat.b .n { color: #e74c3c; }
+
+  .result-remark {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 460px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .btn-reset {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.65rem 1.75rem;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-reset:hover { background: rgba(255,255,255,0.1); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .score-dashboard { flex-direction: column; align-items: flex-start; }
+    .masthead { padding: 2rem 1.25rem; }
+    .question-card { padding: 1.1rem 1.15rem; }
+  }
+</style>
+</head>
+
+
+
+<body>
+  <!--eto ang linya ng, wala lang, trip ko lang-->
+
+ 
+  <a href="5.html" style="position:fixed;bottom:28px;left:28px;padding:14px 26px;background:#1a1915;border:1px solid #c9a84c;color:#e8c97a;font:600 15px system-ui;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,0.4);transition:all .25s ease;z-index:999;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 22px rgba(201,168,76,0.35)';this.style.background='#242218'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.4)';this.style.background='#1a1915'">← Previous</a>
+
+<div class="masthead">
+  <div class="masthead-label">English Language Studies</div>
+  <h1>EL 101 — Comprehensive Examination</h1>
+  <h2>Introduction to Language & Structures of English</h2>
+  <div class="exam-meta">
+    <div class="meta-item">Items: <span>150</span></div>
+    <div class="meta-item">Coverage: <span>All Topics</span></div>
+    <div class="meta-item">Type: <span>Multiple Choice</span></div>
+    <div class="meta-item">Points: <span>1 pt each</span></div>
+  </div>
+</div>
+
+<div class="score-dashboard">
+  <div class="score-numbers">
+    <div class="score-chip answered">
+      <span class="val" id="cnt-answered">0</span>
+      <span class="lbl">Answered</span>
+    </div>
+    <div class="score-chip correct-c">
+      <span class="val" id="cnt-correct">—</span>
+      <span class="lbl">Correct</span>
+    </div>
+    <div class="score-chip wrong-c">
+      <span class="val" id="cnt-wrong">—</span>
+      <span class="lbl">Wrong</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    <div class="progress-label" id="prog-label">0 / 150 completed</div>
+  </div>
+  <button class="btn-submit" onclick="submitExam()">Submit &amp; Score ↗</button>
+</div>
+
+<div class="main-content">
+  <div id="result-panel" class="result-panel">
+    <div class="result-grade" id="res-pct">—</div>
+    <div class="result-label">Overall Score</div>
+    <div class="result-stats">
+      <div class="result-stat g"><span class="n" id="res-correct">—</span><span class="t">Correct</span></div>
+      <div class="result-stat b"><span class="n" id="res-wrong">—</span><span class="t">Wrong</span></div>
+      <div class="result-stat"><span class="n" id="res-unanswered">—</span><span class="t">Unanswered</span></div>
+    </div>
+    <div class="result-remark" id="res-remark"></div>
+    <button class="btn-reset" onclick="resetExam()">Retake Examination</button>
+  </div>
+
+  <div id="questions-container"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // === PART I: LANGUAGE AS A SYSTEM ===
+  {
+    section: "Part I — Language as a System",
+    q: "Ferdinand de Saussure's concept of the 'linguistic sign' posits that it comprises two inseparable components. Which pairing accurately designates these components?",
+    opts: ["Morpheme and phoneme","Signifier and signified","Denotation and connotation","Syntagm and paradigm"],
+    ans: 1,
+    expl: "Saussure described the linguistic sign as a dyadic unit: the signifier (the acoustic image or sound-form) and the signified (the mental concept). The two are arbitrarily linked and mutually dependent—neither can exist in isolation within the semiotic framework."
+  },
+  {
+    q: "The property of human language that permits speakers to generate and comprehend an infinite array of novel utterances from a finite inventory of rules and lexical items is formally designated as:",
+    opts: ["Displacement","Arbitrariness","Productivity (creativity)","Cultural transmission"],
+    ans: 2,
+    expl: "Productivity, sometimes called creativity or open-endedness, is the hallmark property that distinguishes human language from most animal communication systems. It reflects the recursive, generative capacity of grammar to produce unbounded novel sentences."
+  },
+  {
+    q: "A speaker's ability to discuss events temporally or spatially remote from the immediate communicative context—past occurrences, future contingencies, or hypothetical scenarios—exemplifies which key property of human language?",
+    opts: ["Reflexiveness","Duality of patterning","Displacement","Arbitrariness"],
+    ans: 2,
+    expl: "Displacement allows language to transcend the here-and-now. Unlike most animal signals that are indexically tied to immediate stimuli, human language can encode referents across temporal and spatial distances."
+  },
+  {
+    q: "The absence of any intrinsic, iconic, or motivated correspondence between the phonological form of a word and its semantic referent is the defining feature of which linguistic property?",
+    opts: ["Duality of patterning","Arbitrariness","Reflexiveness","Productivity"],
+    ans: 1,
+    expl: "Arbitrariness (a cornerstone of Saussurean linguistics) holds that the acoustic form of a word bears no natural resemblance to its referent. Onomatopoeia constitutes a partial exception, but even onomatopoeic forms vary cross-linguistically, affirming the principle."
+  },
+  {
+    q: "The phenomenon wherein a single phonological form maps onto multiple, distinct, yet semantically related meanings within the same lexical entry is classified as:",
+    opts: ["Synonymy","Homonymy","Polysemy","Metonymy"],
+    ans: 2,
+    expl: "Polysemy refers to a single word form expressing multiple related senses (e.g., 'head' as anatomical body part, leader of an organization, top of a mountain). It differs from homonymy, where distinct lexical items happen to share a form but have unrelated etymologies."
+  },
+  {
+    q: "Prosodic features such as pitch, stress, and intonation contour that modulate or modify the propositional content or illocutionary force of an utterance are collectively subsumed under which linguistic level?",
+    opts: ["Semantics","Pragmatics","Prosody / intonation","Phonotactics"],
+    ans: 2,
+    expl: "Prosody encompasses the suprasegmental features—pitch movement, duration, loudness, and rhythm—that operate above the level of individual segments. These features can alter meaning, express attitude, signal discourse structure, and index social identity."
+  },
+  {
+    q: "The level of formality, stylistic register, and discourse context appropriate to a particular communicative situation is captured by which dimension of linguistic meaning?",
+    opts: ["Denotation","Connotation","Register and style","Duality of patterning"],
+    ans: 2,
+    expl: "Register refers to the variety of language used in specific social situations. It encompasses choices of vocabulary, syntax, and tone calibrated to the interlocutor, medium, and purpose—formal academic prose versus casual colloquial speech, for instance."
+  },
+  {
+    q: "Newly coined lexical items that emerge to fill conceptual lacunae in a language's vocabulary, often driven by technological innovation or cultural shifts, are technically termed:",
+    opts: ["Calques","Neologisms","Loan blends","Portmanteaux"],
+    ans: 1,
+    expl: "Neologisms (from Greek neos 'new' + logos 'word') are freshly coined or repurposed words. They may arise through various word-formation processes—compounding, derivation, borrowing, or semantic extension—and frequently reflect sociocultural change."
+  },
+  {
+    q: "The hierarchical organization of language into phonemes → morphemes → words → phrases → discourse represents which foundational concept in linguistics?",
+    opts: ["The principle of compositionality","The levels of linguistic structure","Transformational-generative grammar","The Sapir-Whorf hypothesis"],
+    ans: 1,
+    expl: "Linguistic structure is organized hierarchically across distinct levels—phonological, morphological, lexical, syntactic, and discoursal. Each level is governed by its own set of rules, yet elements at lower levels combine to form units at higher levels."
+  },
+  {
+    q: "The capacity of language to serve as its own meta-language—to describe, analyze, and reflect upon linguistic structures and communicative acts—is known as:",
+    opts: ["Displacement","Cultural transmission","Reflexiveness","Duality of patterning"],
+    ans: 2,
+    expl: "Reflexiveness (metalinguistic function) is the property whereby language can refer to and analyze itself. This allows linguists, teachers, and speakers to discuss grammar, define words, and engage in metalinguistic commentary."
+  },
+
+  // === PART II: PHONOLOGY & PHONEMES ===
+  {
+    section: "Part II — Phonology & Phonetics",
+    q: "A minimal pair is defined as a pair of words that differ in exactly one phonological segment and contrast in meaning. Which of the following constitutes a canonical minimal pair demonstrating a vowel contrast?",
+    opts: ["bat / bad","bit / beat","dog / log","ship / chip"],
+    ans: 1,
+    expl: "A minimal pair isolates a single phonemic contrast. 'bit' /bɪt/ and 'beat' /biːt/ differ only in vowel quality (/ɪ/ vs. /iː/), making them a minimal pair that confirms these vowels are distinct phonemes in English."
+  },
+  {
+    q: "Allophones are phonetically distinct variants of a single phoneme that do not distinguish meaning. Which distributional criterion most definitively identifies allophones rather than separate phonemes?",
+    opts: ["Free variation across all environments","Complementary distribution across mutually exclusive phonological environments","Contrastive distribution in identical environments","Co-occurrence in word-final position only"],
+    ans: 1,
+    expl: "Complementary distribution is the decisive diagnostic: each allophone appears in a specific phonological environment where the others cannot appear. Because they never contrast in identical contexts, they cannot differentiate meaning and thus belong to the same underlying phoneme."
+  },
+  {
+    q: "English /p/ in word-initial position is realized with audible aspiration (e.g., [pʰ] in 'pin'), whereas the same phoneme following /s/ (e.g., 'spin') is unaspirated [p]. These two realizations represent:",
+    opts: ["Two distinct phonemes","Allophones in complementary distribution","Allophones in free variation","A case of assimilation"],
+    ans: 1,
+    expl: "Because aspirated [pʰ] and unaspirated [p] never occur in identical phonological environments (post-/s/ versus elsewhere), they are predictable, non-contrastive variants—allophones—of the single phoneme /p/, distributed in a complementary pattern."
+  },
+  {
+    q: "The phonological process wherein a segment acquires one or more articulatory features from a neighboring segment, thereby becoming more similar to it, is classified as:",
+    opts: ["Elision","Nasalization","Assimilation","Epenthesis"],
+    ans: 2,
+    expl: "Assimilation reflects the articulatory economy of connected speech. Sounds influence adjacent sounds so that transitions require less muscular effort. It may be progressive (left-to-right), regressive (right-to-left), or coalescent (fusion into a new segment)."
+  },
+  {
+    q: "Coalescent assimilation is specifically characterized by the fusion of two contiguous phonemes into a third phoneme not identical to either input. Which example best illustrates this process?",
+    opts: ["/næks.t/ → [næks]","good boy /gʊd bɔɪ/ → [gʊbbɔɪ]","/wɒt juː/ → [wɒtʃuː]","potato /pəˈteɪtəʊ/ → [pˈteɪtəʊ]"],
+    ans: 2,
+    expl: "In 'what you,' the alveolar /t/ and palatal approximant /j/ fuse to produce the postalveolar affricate /tʃ/. This is coalescent assimilation: two distinct segments coalesce into a single new segment absent from either input."
+  },
+  {
+    q: "The phonological phenomenon of elision refers to the complete deletion of a segment in connected speech. Which of the following exemplifies elision of the /t/ phoneme?",
+    opts: ["'want to' → /ˈwʌnə/","'good night' → /gʊn naɪt/","'this year' → /ðɪʃ jɪr/","'raise your' → /reɪʒɔː/"],
+    ans: 0,
+    expl: "'Want to' → /ˈwʌnə/ demonstrates elision of /t/ (and the vowel reduction of 'to'). The /t/ is deleted entirely in rapid connected speech, producing the familiar 'wanna' pronunciation. This is distinct from assimilation, where a segment changes rather than disappears."
+  },
+  {
+    q: "Consonant-to-vowel linking in connected speech—where a word-final consonant is resyllabified to the onset of a vowel-initial following word—is a type of:",
+    opts: ["Intrusion","Catenation","Elision","Gemination"],
+    ans: 1,
+    expl: "Catenation (from Latin catena, 'chain') refers to the chaining of words through resyllabification at word boundaries. 'Pick it up' becomes /pɪkɪt ʌp/—the final /k/ is relinked to the onset of the following vowel, smoothing the speech flow."
+  },
+  {
+    q: "Intrusive /r/ in non-rhotic dialects of English—as in 'I saw-r-a movie'—is an instance of which connected speech phenomenon?",
+    opts: ["Elision","Gemination","Intrusion","Assimilation"],
+    ans: 2,
+    expl: "Intrusion involves the insertion of a consonant (/r/, /w/, or /j/) at a vowel-vowel boundary to prevent hiatus (two adjacent vowels). Intrusive /r/ appears where no orthographic /r/ exists, bridging the vowel transition for articulatory ease."
+  },
+  {
+    q: "Distinctive features are binary phonological properties that define the natural classes of segments. Which three parameters most fundamentally characterize consonants in phonological feature analysis?",
+    opts: ["Height, backness, roundness","Voicing, place of articulation, manner of articulation","Duration, pitch, intensity","Aspiration, laterality, nasality"],
+    ans: 1,
+    expl: "Consonants are canonically described along three articulatory dimensions: voicing (whether vocal folds vibrate), place of articulation (where constriction occurs), and manner of articulation (how airflow is modified). Together these three features uniquely identify virtually every consonant."
+  },
+  {
+    q: "Phonotactics governs the permissible arrangement of phonemes within syllables and words in a given language. The term derives from the Greek words:",
+    opts: ["phone 'sound' + taktikos 'arranging'","phon 'voice' + taxis 'order of battle'","phonos 'sound' + takos 'boundary'","phone 'sound' + tattoo 'mark'"],
+    ans: 0,
+    expl: "Phonotactics—coined by American linguist Robert P. Stockwell in 1954—comes from Greek phonē ('sound') and taktikos ('arranging, tactical'). It describes the systematic constraints on which sound sequences are phonologically licit in a particular language."
+  },
+  {
+    q: "In syllable structure theory, the obligatory nucleus of a syllable is typically occupied by which phonological unit?",
+    opts: ["A consonant cluster","A vowel or diphthong","A coda consonant","An onset consonant"],
+    ans: 1,
+    expl: "The nucleus is the sonority peak of the syllable—almost always a vowel or diphthong, though in some languages syllabic consonants may serve this function. Onsets and codas are optional in English, but every syllable must have a nucleus."
+  },
+  {
+    q: "The phonological process whereby young children substitute liquid sounds (/r/, /l/) with glides (/w/, /j/) during language acquisition—as in 'wamp' for 'lamp'—is classified as:",
+    opts: ["Stopping","Fronting","Gliding","Cluster reduction"],
+    ans: 2,
+    expl: "Gliding is a normal developmental phonological process in which liquids, which require precise tongue placement, are replaced by the easier glides /w/ or /j/. Children typically resolve this process as articulatory control matures."
+  },
+  {
+    q: "The articulation of consonants in English is analyzed partly according to 'place of articulation.' A bilabial consonant is produced by:",
+    opts: ["The tongue tip contacting the upper teeth","Both lips approximating or making contact","The lower lip contacting the upper teeth","The back of the tongue approaching the soft palate"],
+    ans: 1,
+    expl: "Bilabial consonants (/p/, /b/, /m/) involve both lips as the primary active and passive articulators. The labial closure or approximation is the defining characteristic of this place category."
+  },
+  {
+    q: "The voiced bilabial stop /b/ and the voiceless bilabial stop /p/ differ primarily in one phonological feature. That feature is:",
+    opts: ["Place of articulation","Manner of articulation","Voicing","Nasality"],
+    ans: 2,
+    expl: "Both /p/ and /b/ are bilabial stops—identical in place and manner. The sole distinguishing feature is voicing: /b/ is voiced (vocal folds vibrate during its production), while /p/ is voiceless (no such vibration). This distinction is contrastive as demonstrated by minimal pairs like 'bat/pat.'"
+  },
+  {
+    q: "Word stress—the relative prominence of syllables within a polysyllabic word—is also termed:",
+    opts: ["Sentence stress","Lexical stress","Prosodic stress","Nuclear stress"],
+    ans: 1,
+    expl: "Lexical stress (also called word stress) is the prominence pattern inherent to individual lexical items, distinguishing, for example, ˈREcord (noun) from reˈCORD (verb). It is a phonemic feature in languages like English where stress placement is not entirely predictable."
+  },
+
+  // === PART III: DESCRIPTIVE VS PRESCRIPTIVE ===
+  {
+    section: "Part III — Descriptive vs. Prescriptive Grammar",
+    q: "A linguistic approach that systematically documents and analyzes language as it is actually used by native speakers, without imposing normative value judgments, is designated as:",
+    opts: ["Prescriptive grammar","Normative grammar","Descriptive grammar","Transformational grammar"],
+    ans: 2,
+    expl: "Descriptive linguistics records and analyzes authentic language use, including non-standard dialects, code-switching, and colloquial constructions. It is empirical and non-evaluative—its goal is explanation, not prescription."
+  },
+  {
+    q: "The utterance 'Mag-aaral ako later'—a Filipino English code-switch—would be treated as authentic linguistic data worthy of analysis under which grammatical framework?",
+    opts: ["Prescriptive grammar","Universal Grammar","Descriptive grammar","Normative grammar"],
+    ans: 2,
+    expl: "Descriptive grammar encompasses all naturally occurring utterances regardless of adherence to standardized norms. Code-switching between Filipino and English (Taglish) represents a systematic and rule-governed communicative strategy, not an error."
+  },
+  {
+    q: "Prescriptive grammar primarily concerns itself with:",
+    opts: ["Documenting the full range of dialectal variation","Specifying the standard forms and rules speakers ought to follow","Analyzing the phonological rules of a language","Generating an infinite set of grammatical sentences"],
+    ans: 1,
+    expl: "Prescriptive grammar legislates correct usage, codifying standard forms typically based on formal written registers and classical literary norms. It is inherently normative, distinguishing between 'acceptable' and 'unacceptable' usage."
+  },
+  {
+    q: "One significant pedagogical limitation of a purely descriptive approach in second-language instruction is that:",
+    opts: ["It produces learners who cannot communicate with native speakers","Dialect diversity makes it difficult for teachers to select which variety to teach","It emphasizes grammar rules excessively, causing learner boredom","It exclusively focuses on formal written registers"],
+    ans: 1,
+    expl: "Descriptive grammar encompasses multiple dialects and registers. Teachers face the challenge of selecting which variety to teach when no single 'correct' form is privileged—choosing one regional dialect may disadvantage students interacting with speakers of others."
+  },
+  {
+    q: "According to the material covered, which of the following is identified as a primary advantage of teaching prescriptive grammar to second-language learners?",
+    opts: ["Learners acquire native-like fluency more rapidly","Learners who know grammar rules write more effectively in the target language","Learners develop sensitivity to dialectal variation","Learners experience less confusion when conversing with native speakers"],
+    ans: 1,
+    expl: "A key benefit of prescriptive instruction is improved formal writing. Knowledge of standard grammatical rules provides a stable framework for producing well-formed written discourse, particularly in academic and professional contexts."
+  },
+  {
+    q: "The statement 'I ain't got no money' would be characterized as grammatically non-standard by prescriptive grammar due to its use of double negation, yet analyzed as a systematic, rule-governed construction by descriptive linguistics. This contrast exemplifies:",
+    opts: ["The distinction between competence and performance","The fundamentally different epistemological orientations of prescriptive versus descriptive grammar","A violation of Universal Grammar","The principle of arbitrariness in language"],
+    ans: 1,
+    expl: "This example crystallizes the prescriptive/descriptive divide. Prescriptive grammar condemns 'ain't got no' as a violation of standard English. Descriptive grammar recognizes it as a grammatically regular feature of certain English dialects with its own internal logic."
+  },
+
+  // === PART IV: MORPHOLOGY ===
+  {
+    section: "Part IV — Morphology & Word Formation",
+    q: "Morphology is defined as the systematic study of:",
+    opts: ["The sound systems of language","Meaningful units of language and their combinatory principles in word formation","The rules governing sentence structure","The relationship between words and their referents"],
+    ans: 1,
+    expl: "Morphology (from Greek morphē 'form') investigates morphemes—the minimal units of grammatical form and meaning—and the processes through which they combine to form complex words. It interfaces with both phonology (morphophonology) and syntax."
+  },
+  {
+    q: "The morpheme is universally defined in linguistics as:",
+    opts: ["The smallest unit of sound in a language","The smallest grammatical unit that carries meaning or grammatical function","Any word that can stand independently","A suffix or prefix attached to a root"],
+    ans: 1,
+    expl: "A morpheme is the minimal sign in language—the smallest pairing of form and meaning or grammatical function. It may be a free form (e.g., 'book'), a bound prefix (e.g., un-), a suffix (e.g., -ness), or a root that cannot stand alone (e.g., -ceive in 'receive')."
+  },
+  {
+    q: "A morpheme that can function as an independent word without being attached to any other morpheme is classified as a:",
+    opts: ["Bound morpheme","Free morpheme","Derivational morpheme","Inflectional morpheme"],
+    ans: 1,
+    expl: "Free morphemes stand alone as complete words. They include lexical free morphemes (nouns, verbs, adjectives—e.g., 'book', 'run') and functional free morphemes (determiners, prepositions, conjunctions—e.g., 'the', 'in', 'and')."
+  },
+  {
+    q: "A morpheme that cannot exist independently and must be attached to a base word or root to convey meaning is termed a:",
+    opts: ["Free morpheme","Bound morpheme","Lexical morpheme","Zero morpheme"],
+    ans: 1,
+    expl: "Bound morphemes—including prefixes, suffixes, infixes, and circumfixes—require a host base. Examples include the prefix un- (undo), the suffix -ness (happiness), and the past tense suffix -ed (walked). They cannot appear as standalone words."
+  },
+  {
+    q: "Inflectional morphology is distinguished from derivational morphology primarily in that inflectional morphology:",
+    opts: ["Creates entirely new lexical items with potentially different semantic content","Generates new words that may belong to different grammatical categories","Modifies a word to express grammatical categories (tense, number, case, etc.) without creating a new lexeme","Always involves prefixation rather than suffixation"],
+    ans: 2,
+    expl: "Inflection marks grammatical distinctions—plural -s, past tense -ed, comparative -er—without creating new dictionary entries. The inflected form is a grammatical variant of the same lexeme. Derivation, by contrast, creates new lexemes, often with categorical shifts."
+  },
+  {
+    q: "The derivational process that changes the grammatical word class of a lexical item without adding any overt morphological material—as in using the adjective 'rich' as a noun in 'the rich'—is termed:",
+    opts: ["Affixation","Conversion (zero derivation)","Compounding","Blending"],
+    ans: 1,
+    expl: "Conversion (also called zero derivation) shifts a word to a new grammatical category without any segmental modification. English employs conversion extensively: 'to email' (verb from noun), 'a must' (noun from modal), 'to google' (verb from proper noun)."
+  },
+  {
+    q: "The morphological process wherein parts of two or more source words are combined to form a novel lexeme—as in 'smoke + fog = smog' or 'situation + comedy = sitcom'—is designated as:",
+    opts: ["Clipping","Acronymy","Blending","Compounding"],
+    ans: 2,
+    expl: "Blending (also called telescoping) produces blend words or portmanteaux by fusing truncated portions of two input words. It differs from compounding (which combines complete words) and clipping (which shortens a single word)."
+  },
+  {
+    q: "Clipping refers to the word-formation process of:",
+    opts: ["Fusing two complete words into one compound","Reducing a polysyllabic word to a shorter, truncated form","Translating a foreign compound word-for-word","Forming a word from the initial letters of a phrase"],
+    ans: 1,
+    expl: "Clipping shortens a longer word, retaining part of the original form and meaning. Back-clipping removes the end (exam from examination), fore-clipping removes the beginning (phone from telephone), and middle-clipping retains the center (flu from influenza)."
+  },
+  {
+    q: "An allomorph is defined as:",
+    opts: ["A morpheme with more than one meaning","A phonologically distinct realization of the same underlying morpheme","A morpheme borrowed from another language","A morpheme that occurs only in formal registers"],
+    ans: 1,
+    expl: "Allomorphs are the phonological variants of a single morpheme conditioned by their phonological environment. For example, the English plural morpheme {-s} has three allomorphs: /s/ (cats), /z/ (dogs), and /ɪz/ (churches), determined by the final sound of the base."
+  },
+  {
+    q: "Morphological productivity refers to the degree to which a word-formation rule can be applied to generate new words. The suffix -ness is considered highly productive because:",
+    opts: ["It has existed in English since the Old English period","It can be attached to virtually any adjective to form abstract nouns","It produces words borrowed from Latin or Greek","It exclusively attaches to monosyllabic bases"],
+    ans: 1,
+    expl: "Productivity measures a morphological rule's availability for creating new forms (neologisms). The suffix -ness attaches freely to adjectives of any etymology or structure—including novel ones like 'cringe-ness'—making it one of English's most productive derivational morphemes."
+  },
+  {
+    q: "The phenomenon of 'blocking' in morphology refers to the fact that:",
+    opts: ["Certain phonological sequences are prohibited by phonotactic constraints","The existence of an established form prevents the coinage of a new form by a productive rule","Bound morphemes cannot occur in free variation","Derivational rules cannot apply to borrowings"],
+    ans: 1,
+    expl: "Blocking (Aronoff 1976) describes how an existing lexical item preempts the formation of a new word by an otherwise productive rule. We do not say 'stealer' because 'thief' already occupies that semantic slot, blocking the application of the agentive -er suffix."
+  },
+  {
+    q: "An acronym is formed by:",
+    opts: ["Combining two complete words into a compound","Taking the initial letters of the major words in a phrase to form a pronounceable word","Truncating a polysyllabic word","Translating each component of a foreign phrase"],
+    ans: 1,
+    expl: "Acronyms (like SCUBA, LASER, NASA) are formed from the initial letters of a multi-word phrase and are pronounced as single words. They differ from initialisms (like FBI, UCLA), which are pronounced letter by letter."
+  },
+  {
+    q: "The word-formation process of compounding produces lexemes from two or more existing words. Which type of compound combines a noun and a noun to produce another noun?",
+    opts: ["Verb-Noun compound","Adjective-Noun compound","Noun-Noun compound","Verb-Verb compound"],
+    ans: 2,
+    expl: "Noun-Noun compounding (e.g., toothbrush, swimming pool, notebook) is the most productive compounding pattern in English. The first noun typically functions as a modifier of the head noun, which determines the compound's grammatical category and primary meaning."
+  },
+
+  // === PART V: SYNTAX ===
+  {
+    section: "Part V — Syntax & Sentence Structure",
+    q: "In transformational-generative grammar (TGG), the 'deep structure' of a sentence refers to:",
+    opts: ["The phonetically realized form of an utterance","The basic kernel sentence—simple, declarative, affirmative, and active—underlying surface forms","The hierarchical phrase structure generated by rewrite rules","The prosodic pattern of the uttered sentence"],
+    ans: 1,
+    expl: "For Chomsky, deep structure is the abstract underlying representation of a sentence from which meaning is interpreted. It is the kernel or base form—simple declarative active—before transformational rules apply to produce various surface structures."
+  },
+  {
+    q: "Chomsky's critique of structural (phrase-structure) grammar included the argument that such grammars failed to account for:",
+    opts: ["The phonological alternations in connected speech","Syntactic ambiguity, the relationship between active/passive constructions, and the generative capacity of native speakers","The morphological complexity of polysynthetic languages","The pragmatic dimensions of language use"],
+    ans: 1,
+    expl: "Chomsky argued structural grammars were descriptively inadequate: they could not explain syntactic ambiguity (same surface form, different meanings), fail to capture systematic relationships between sentence types (active/passive, affirmative/negative), and cannot account for the infinite creativity of speakers."
+  },
+  {
+    q: "The transformational rule that derives an interrogative sentence from its declarative deep-structure counterpart by moving the auxiliary verb to pre-subject position is called:",
+    opts: ["Do-support","Subject-auxiliary inversion","Passivization","Affix hopping"],
+    ans: 1,
+    expl: "Subject-auxiliary inversion (SAI) is a movement transformation: in yes/no questions and wh-questions, the finite auxiliary moves from its canonical post-subject position to the pre-subject C position, yielding 'Is she going?' from the base 'She is going.'"
+  },
+  {
+    q: "The passive transformation converts an active sentence to its passive counterpart. In this process, what structural changes occur?",
+    opts: ["The subject is deleted and the object is retained in situ","The direct object becomes the grammatical subject, the former subject is demoted to an optional by-phrase, and a passive auxiliary is introduced","The verb is nominalized and the subject becomes a genitive","The auxiliary moves to sentence-final position"],
+    ans: 1,
+    expl: "Passivization involves three operations: (1) promotion of the direct object to subject position, (2) demotion of the agent to an optional oblique (by-phrase), and (3) introduction of the auxiliary be + past participle. The construction shifts discourse focus from agent to patient."
+  },
+  {
+    q: "In the insertion transformation of TGG, exemplified by 'He knew that she was there' (derived from 'He knew she was there'), the word inserted is the:",
+    opts: ["Auxiliary 'did'","Complementizer 'that'","Expletive 'there'","Copula 'be'"],
+    ans: 1,
+    expl: "The insertion transformation adds an optional element while preserving meaning. The complementizer 'that' can be inserted before an embedded declarative clause. Its presence or absence is generally optional in English, though 'that-omission' is more common in informal registers."
+  },
+  {
+    q: "The constituency test known as 'substitution/replacement' operates on the principle that:",
+    opts: ["A constituent can be moved to the beginning of a sentence","A syntactic unit can be replaced by a single pro-form (e.g., a pronoun) if and only if it is a genuine constituent","Two constituents of the same type can be conjoined with 'and'","A constituent can be deleted when its content is recoverable from context"],
+    ans: 1,
+    expl: "The substitution test (or pronominalization test) uses pro-forms as diagnostics. If a group of words can be replaced by a single element like 'it', 'they', 'there', or 'do so' without ungrammaticality, the group forms a constituent. NPs → pronouns, VPs → 'do so', PPs → 'there'."
+  },
+  {
+    q: "Clefting—restructuring a sentence as 'It was X that Y'—is used as a constituency test primarily to:",
+    opts: ["Test the productivity of a morphological rule","Isolate and highlight a specific constituent, confirming its status as a unified syntactic unit","Determine whether a verb is transitive or intransitive","Identify the deep structure of a sentence"],
+    ans: 1,
+    expl: "Cleft constructions (It-clefts) prepose a constituent into the focus position after 'It was/is ___.' Only genuine constituents can felicitously occupy this position. If 'It was [yesterday] that John bought the car' is grammatical, then 'yesterday' is a constituent."
+  },
+  {
+    q: "A compound sentence is distinguished from a complex sentence by the fact that a compound sentence:",
+    opts: ["Contains at least one subordinate clause headed by a subordinating conjunction","Consists of two or more independent clauses joined by coordinating conjunctions or semicolons, with no dependent clauses","Contains exactly one independent clause and multiple adjuncts","Is produced by the passive transformation"],
+    ans: 1,
+    expl: "A compound sentence joins two or more independent (coordinate) clauses, typically via coordinating conjunctions (FANBOYS) or semicolons. Each clause could stand alone. A complex sentence, by contrast, combines an independent clause with at least one dependent (subordinate) clause."
+  },
+  {
+    q: "The FANBOYS mnemonic in English grammar represents the seven coordinating conjunctions. Which option correctly lists all seven?",
+    opts: ["For, And, Nor, But, Or, Yet, So","First, And, Neither, Both, Otherwise, Yet, Similarly","For, About, Near, By, Of, Yet, Since","Furthermore, And, Nonetheless, Because, Or, Yet, Similarly"],
+    ans: 0,
+    expl: "FANBOYS = For, And, Nor, But, Or, Yet, So. These seven coordinate conjunctions link independent clauses of equal grammatical status. Each expresses a different logical relationship: addition (and), contrast (but/yet), alternative (or/nor), result (so), and reason (for)."
+  },
+  {
+    q: "A subordinating conjunction introduces a dependent clause that cannot stand independently. Which of the following is a subordinating conjunction?",
+    opts: ["And","But","Although","Or"],
+    ans: 2,
+    expl: "'Although' is a subordinating conjunction that introduces a concessive adverbial clause. Unlike coordinating conjunctions (and, but, or), subordinating conjunctions establish a hierarchical relationship: the clause they introduce is syntactically dependent on the main clause."
+  },
+  {
+    q: "In the sentence 'She sang beautifully,' the adverb 'beautifully' functions as a(n):",
+    opts: ["Complement of the verb, required to complete its meaning","Adjunct, providing optional circumstantial information about the manner of the action","Subject complement, modifying the subject","Indirect object of the sentence"],
+    ans: 1,
+    expl: "Adjuncts are optional, non-selected modifiers that provide supplementary circumstantial information (manner, time, place, reason). The sentence 'She sang' is complete without 'beautifully,' which is therefore an adjunct, not a complement. Complements, by contrast, are selected by and required by the predicate."
+  },
+  {
+    q: "The five canonical sentence patterns in English include S-LV-C, S-IV, S-TV-DO, S-TV-IO-DO, and S-TV-DO-OC. In the pattern S-TV-DO-OC, the object complement (OC) functions to:",
+    opts: ["Receive the action of the transitive verb directly","Provide further information about or rename the direct object","Indicate to whom or for whom the action is performed","Serve as the subject of an embedded clause"],
+    ans: 1,
+    expl: "In the S-TV-DO-OC pattern (e.g., 'They called him brilliant'), the object complement predicate-nominates or predicate-adjectivizes the direct object. It describes or renames the direct object from the perspective of the action expressed by the main verb."
+  },
+  {
+    q: "Ellipsis in syntax refers to the omission of linguistic material that is:",
+    opts: ["Semantically redundant and entirely replaceable by any other expression","Structurally expected but recoverable from the discourse context, allowing its absence without ungrammaticality","Pragmatically irrelevant to the communicative purpose","Phonologically difficult to produce in connected speech"],
+    ans: 1,
+    expl: "Ellipsis (from Greek elleipsis, 'omission') involves the deletion of structurally present but contextually recoverable elements. In 'John didn't try to finish his homework, and neither did Mary,' the VP is elided after 'did' because it is antecedently recoverable."
+  },
+  {
+    q: "The do-so substitution test is specifically designed to identify which phrasal category?",
+    opts: ["Noun phrases (NPs)","Prepositional phrases (PPs)","Verb phrases (VPs)","Adjective phrases (APs)"],
+    ans: 2,
+    expl: "The do-so test targets VP constituency. If a group of words can be replaced by 'do so' (e.g., 'She met him at the park, and he will do so too'), that group forms a VP constituent. This test is diagnostic because 'do so' substitutes for VP predicates, not NPs or PPs."
+  },
+
+  // === PART VI: GRAMMATICAL CATEGORIES ===
+  {
+    section: "Part VI — Grammatical Categories (Nouns, Verbs, Pronouns)",
+    q: "A noun that designates a physical, tangible entity perceptible through the five senses is classified as a:",
+    opts: ["Abstract noun","Collective noun","Concrete noun","Proper noun"],
+    ans: 2,
+    expl: "Concrete nouns (e.g., book, river, melody) refer to entities with physical existence that can be perceived through sensory experience. They contrast with abstract nouns (e.g., freedom, justice, love), which designate concepts, ideas, or qualities without material substance."
+  },
+  {
+    q: "The grammatical case of a noun or pronoun that marks it as the subject performing the action of a finite verb is the:",
+    opts: ["Accusative case","Dative case","Nominative case","Genitive case"],
+    ans: 2,
+    expl: "The nominative (or subjective) case marks the grammatical subject—the entity performing the action or about which a predication is made. In English pronouns, nominative forms include I, he, she, they, who (versus me, him, her, them, whom in accusative)."
+  },
+  {
+    q: "In English, the possessive case is expressed through two primary mechanisms. Which option correctly identifies both?",
+    opts: ["The accusative inflection and the prepositional phrase with 'by'","The clitic 's attached to the possessor noun and the prepositional phrase with 'of'","The dative shift and the passive construction","Noun compounding and pro-drop"],
+    ans: 1,
+    expl: "English expresses possession via the genitive clitic 's (John's book) and the of-phrase (the pages of the book). The clitic typically attaches to animate possessors, while the of-phrase is preferred for inanimate or abstract possessors, though overlap exists."
+  },
+  {
+    q: "Nouns that refer to groups of individuals but function grammatically as single entities are designated:",
+    opts: ["Proper nouns","Invariable nouns","Collective nouns","Abstract nouns"],
+    ans: 2,
+    expl: "Collective nouns (team, family, jury, committee) denote assemblages. In American English they typically take singular agreement ('the team is'). In British English, plural agreement is also permissible ('the team are'), particularly when individual members are foregrounded."
+  },
+  {
+    q: "Irregular plural formation in English involves root vowel change, as in 'mouse → mice' and 'foot → feet.' This morphological process is historically termed:",
+    opts: ["Suffixation","Umlaut (vowel mutation)","Suppletion","Reduplication"],
+    ans: 1,
+    expl: "Umlaut or vowel mutation is an ablaut process in Germanic languages whereby the root vowel changes to mark grammatical distinctions. The English irregular plurals formed this way (goose/geese, tooth/teeth, man/men) are fossilized remnants of Proto-Germanic morphological patterns."
+  },
+  {
+    q: "A reflexive pronoun is used when the subject and object of a verb refer to the same entity. Which sentence correctly employs a reflexive pronoun?",
+    opts: ["She blamed him for the accident.","He bought himself a new watch.","They sent the report to us.","It seemed strange to her."],
+    ans: 1,
+    expl: "Reflexive pronouns (myself, yourself, himself, herself, itself, ourselves, yourselves, themselves) are required when the direct/indirect object co-refers with the subject. In 'He bought himself a new watch,' 'he' and 'himself' are coreferential, necessitating the reflexive form."
+  },
+  {
+    q: "An intensive pronoun is identical in form to a reflexive pronoun but serves a distinct syntactic function. That function is to:",
+    opts: ["Mark the object as coreferential with the subject","Add emphatic focus to the noun or pronoun it immediately follows","Replace a noun to avoid repetition","Indicate possession by the subject referent"],
+    ans: 1,
+    expl: "Intensive (or emphatic) pronouns add contrastive or emphatic stress to the noun they follow: 'The president himself attended.' Unlike reflexive pronouns, intensive pronouns are grammatically optional—their removal does not produce an ungrammatical sentence."
+  },
+  {
+    q: "The historical shift in English from using 'thou/thee' as the singular second-person pronoun to using 'you' for both singular and plural occurred primarily during which period?",
+    opts: ["Old English (c. 5th–11th century)","Middle English (c. 11th–15th century)","Early Modern English (c. 16th–17th century)","Late Modern English (c. 18th–19th century)"],
+    ans: 2,
+    expl: "During the Early Modern English period, the informal second-person singular 'thou/thee' fell out of common usage as social distance and politeness conventions shifted. 'You,' originally a plural and formal singular form, became the default for both numbers and social registers."
+  },
+  {
+    q: "A verb that requires a direct object to complete the predication of the sentence is classified as:",
+    opts: ["Intransitive","Copular (linking)","Transitive","Auxiliary"],
+    ans: 2,
+    expl: "Transitive verbs (e.g., break, read, admire) are subcategorized for a direct object. Without the direct object, the predication is semantically and/or syntactically incomplete: 'She read' requires contextual completion or conversion to an intransitive reading."
+  },
+  {
+    q: "Linking (copular) verbs connect the subject to a subject complement. Which sentence exemplifies the canonical copular construction?",
+    opts: ["She wrote the letter quickly.","The manager approved the proposal.","The results seem inconclusive.","We studied together every afternoon."],
+    ans: 2,
+    expl: "'Seem' is a copular verb linking the subject 'the results' to the predicate adjective 'inconclusive,' which attributes a property to the subject. Unlike transitive verbs, copular verbs do not denote actions but rather states or transitions of the subject."
+  },
+
+  // === PART VII: IPA & BRANCHES OF LINGUISTICS ===
+  {
+    section: "Part VII — IPA & Branches of Linguistics",
+    q: "The International Phonetic Alphabet (IPA) was developed primarily by:",
+    opts: ["Noam Chomsky in the 1960s","French linguist Paul Passy in the late 1880s","Ferdinand de Saussure in 1916","Leonard Bloomfield in the 1920s"],
+    ans: 1,
+    expl: "The IPA was created by Paul Passy (1859–1940) and the International Phonetic Association, founded in 1886. It was designed to provide a universal, language-neutral transcription system for the sounds of all human languages, enabling consistent representation across linguistic traditions."
+  },
+  {
+    q: "The IPA symbol /ɪ/ represents a vowel sound found in the English word:",
+    opts: ["bean","burn","pit","pot"],
+    ans: 2,
+    expl: "/ɪ/ is a near-close, near-front, unrounded vowel—the 'short i' sound in words like 'pit', 'bit', 'sit'. It contrasts with the close front /iː/ (as in 'bean'), which is longer and produced with a higher, more fronted tongue position."
+  },
+  {
+    q: "The branch of linguistics that studies the physical production, acoustic transmission, and auditory perception of speech sounds is:",
+    opts: ["Phonology","Morphology","Phonetics","Pragmatics"],
+    ans: 2,
+    expl: "Phonetics divides into articulatory (how sounds are produced by the vocal tract), acoustic (the physical sound waves), and auditory (how sounds are perceived by the ear and brain) branches. It deals with concrete, measurable phonetic substance, distinguishing it from the abstract, cognitive domain of phonology."
+  },
+  {
+    q: "Semantics is the linguistic discipline concerned with:",
+    opts: ["The rules governing the permissible sound sequences of a language","The study of meaning in language, including word meanings, sentence meanings, and the relationship between language and the world","The analysis of discourse context and speaker intention beyond literal meaning","The hierarchical organization of morphemes in word structure"],
+    ans: 1,
+    expl: "Semantics investigates how meaning is encoded in linguistic forms. It includes lexical semantics (word meanings, sense relations like synonymy and antonymy), compositional semantics (how phrase and sentence meaning derives from parts), and formal semantics (using logic to model meaning)."
+  },
+  {
+    q: "Pragmatics is specifically concerned with:",
+    opts: ["The abstract phonological rules of a language","Meaning as determined by context—including speaker intention, implicature, and speech act theory","The morphophonological alternations in derivational processes","The syntactic constraints on constituent movement"],
+    ans: 1,
+    expl: "Pragmatics analyzes meaning in context, going beyond the literal semantic content of utterances. Key concepts include speech acts (Austin, Searle), Gricean maxims and conversational implicature, presupposition, deixis, and relevance theory."
+  },
+  {
+    q: "The field of linguistics is formally defined as:",
+    opts: ["The prescriptive study of correct grammar and stylistic usage","The philosophical inquiry into the nature of meaning and reference","The scientific study of language encompassing its structure, history, acquisition, and use","The computational modeling of natural language for artificial intelligence"],
+    ans: 2,
+    expl: "Linguistics is the scientific study of language as a systematic human faculty. Its sub-disciplines include phonetics, phonology, morphology, syntax, semantics, pragmatics, sociolinguistics, psycholinguistics, historical linguistics, and more."
+  },
+  {
+    q: "Noam Chomsky's theory of Universal Grammar posits that:",
+    opts: ["All languages share identical surface grammatical structures","Humans are innately endowed with a species-specific language acquisition device containing abstract grammatical principles shared across all languages","Language is entirely learned through environmental exposure without any biological predisposition","Grammar is a cultural artifact transmitted through explicit instruction"],
+    ans: 1,
+    expl: "Universal Grammar (UG) is Chomsky's hypothesis that the human brain contains an innate, genetically encoded language faculty. UG specifies universal principles and parameters that constrain all natural language grammars, explaining the speed and uniformity of first language acquisition."
+  },
+  {
+    q: "Ferdinand de Saussure is credited with founding which theoretical tradition in linguistics?",
+    opts: ["Transformational-generative grammar","Structural linguistics","Cognitive linguistics","Systemic functional linguistics"],
+    ans: 1,
+    expl: "De Saussure's posthumously published Cours de linguistique générale (1916) established the foundations of structural linguistics. His key distinctions—langue vs. parole, synchrony vs. diachrony, the arbitrary linguistic sign—were foundational for 20th-century European linguistics."
+  },
+
+  // === PART VIII: SUBJECT-VERB AGREEMENT ===
+  {
+    section: "Part VIII — Subject-Verb Agreement",
+    q: "According to the rules of subject-verb agreement, when two subjects are joined by 'and,' the verb form required is typically:",
+    opts: ["Singular, because 'and' creates a collective unit","Plural, because the compound subject contains more than one referent","Either singular or plural, based on the gender of the subjects","Determined by whichever subject is closer to the verb"],
+    ans: 1,
+    expl: "Subjects conjoined by 'and' form a compound NP that takes plural agreement: 'Radha and Meera are coming.' The exception occurs when the conjoined NPs refer to a single individual or unified concept, in which case a singular verb is appropriate."
+  },
+  {
+    q: "In sentences using the correlative conjunctions 'either…or' and 'neither…nor,' verb agreement follows the principle of:",
+    opts: ["Always agreeing with the first mentioned subject","Always taking a plural verb regardless of subject number","Agreement with the subject nearest to the verb (proximity rule)","Agreement with the most semantically prominent subject"],
+    ans: 2,
+    expl: "The proximity (or nearest-subject) rule governs agreement with either/or and neither/nor constructions: the verb agrees with the subject immediately preceding it. 'Neither the bag nor the shoes match the dress' (shoes—plural—is closest to the verb)."
+  },
+  {
+    q: "Indefinite pronouns such as 'everybody,' 'someone,' 'nobody,' and 'each' require which agreement form in Standard English?",
+    opts: ["Plural agreement, because they refer to groups","Singular agreement, because each is grammatically treated as an individual unit","Agreement determined by the gender of the referent","Agreement based on the pragmatic context"],
+    ans: 1,
+    expl: "Despite their often collective semantic content, these indefinite pronouns are grammatically singular. 'Everyone wants to succeed' (not 'want') reflects the grammatical convention that these forms, derived from 'every-' and 'any-' + noun, take singular verb inflection."
+  },
+  {
+    q: "The subject-verb agreement rule governing sentences beginning with existential 'there'—as in 'There is a puddle' versus 'There are four hurdles'—specifies that the verb agrees with:",
+    opts: ["The expletive 'there'","The notional subject postponed after the verb","The nearest noun phrase regardless of grammatical role","The previous clause's subject"],
+    ans: 1,
+    expl: "In existential constructions with 'there,' 'there' is an expletive (dummy subject) without semantic content. The verb agrees with the notional subject—the NP following the verb: 'There is a cat' (singular) vs. 'There are cats' (plural)."
+  },
+  {
+    q: "When a gerund or infinitive phrase functions as the subject of a sentence, the verb should be:",
+    opts: ["Plural to acknowledge the complexity of the phrase","Singular, because such phrases are treated as grammatical units denoting a single concept","Variable, depending on the number of entities referenced in the phrase","Optionally singular or plural based on stylistic preference"],
+    ans: 1,
+    expl: "Gerund subjects (e.g., 'Walking is good for you') and infinitive subjects (e.g., 'To err is human') are treated as grammatically singular entities. The entire phrase functions as a mass or abstract noun, requiring singular agreement regardless of internal complexity."
+  },
+  {
+    q: "Collective nouns such as 'committee,' 'jury,' and 'audience' exhibit agreement variability. In American English, the prevailing convention is to treat them as:",
+    opts: ["Exclusively plural in all contexts","Singular when functioning as a unified entity, plural when individual members are emphasized","Exclusively singular in all formal registers","Plural in academic writing and singular in informal contexts"],
+    ans: 1,
+    expl: "American English predominantly treats collective nouns as singular ('The committee has decided'). British English allows plural agreement when individual members are highlighted ('The committee are arguing among themselves'). The choice reflects the semantic focus: group unity vs. individual agency."
+  },
+  {
+    q: "Which of the following exemplifies the distinction between 'a number of' and 'the number of' in subject-verb agreement?",
+    opts: ["Both constructions always take singular verbs","'A number of students are absent' (plural); 'The number of students is increasing' (singular)","'A number of students is absent' (singular); 'The number of students are increasing' (plural)","Both constructions always take plural verbs"],
+    ans: 1,
+    expl: "'A number of' functions as a quantifier analogous to 'many/several' and takes plural agreement. 'The number of' is a definite NP with 'number' as the head noun, taking singular agreement. This distinction is a classic subject-verb agreement rule."
+  },
+  {
+    q: "Nouns that are plural in orthographic form but singular in grammatical function—such as 'mathematics,' 'economics,' and 'news'—require which verb form?",
+    opts: ["Plural verbs always","Singular verbs, because they name single disciplines or abstract concepts","Either form, based on the communicative context","Plural verbs when used in academic writing"],
+    ans: 1,
+    expl: "These are 'singular invariable nouns'—their -s ending is vestigial or derivational, not a number inflection. 'Mathematics is difficult' treats the discipline as a unified field. Similarly, 'news is' (not 'are') because 'news' is grammatically uncountable."
+  },
+
+  // === PART IX: ORGANS OF SPEECH / PHONETICS ===
+  {
+    section: "Part IX — Organs of Speech & Articulation",
+    q: "Broca's area and Wernicke's area are brain regions critically implicated in language. Broca's area is primarily associated with:",
+    opts: ["Auditory comprehension of speech","Language production and grammatical encoding","Semantic memory and word retrieval","Phonological short-term memory"],
+    ans: 1,
+    expl: "Broca's area (inferior frontal gyrus, dominant hemisphere) is implicated in language production and syntactic processing. Damage to it produces Broca's aphasia—effortful, telegraphic speech with preserved comprehension. Wernicke's area (superior temporal gyrus) is associated with comprehension."
+  },
+  {
+    q: "The three principal subsystems of the speech production mechanism are:",
+    opts: ["Phonatory, morphological, syntactic","Respiratory, phonatory, articulatory","Semantic, phonological, prosodic","Neural, acoustic, perceptual"],
+    ans: 1,
+    expl: "Speech production integrates three physiological subsystems: the respiratory system (lungs and breathing muscles provide the airstream), the phonatory system (larynx and vocal folds produce voicing), and the articulatory system (oral and nasal cavities shape the acoustic output)."
+  },
+  {
+    q: "A fricative is a consonant produced by:",
+    opts: ["Complete oral closure followed by sudden release of air","Forcing airstream through a narrow constriction to produce turbulent noise","Allowing airstream to pass through the nasal cavity","Lateral deviation of airstream around the sides of the tongue"],
+    ans: 1,
+    expl: "Fricatives (/f/, /v/, /s/, /z/, /ʃ/, /ʒ/, /h/, /θ/, /ð/) are produced by creating a narrow stricture in the vocal tract through which air is forced, generating characteristic turbulent, aperiodic noise (frication). The constriction is incomplete, distinguishing fricatives from stops."
+  },
+  {
+    q: "An affricate is best described as a consonant that combines the properties of:",
+    opts: ["A nasal and a lateral approximant","A stop and a fricative sequentially within a single phonological segment","Two fricatives in complementary distribution","A glide and a vowel"],
+    ans: 1,
+    expl: "Affricates (/tʃ/ as in 'church', /dʒ/ as in 'judge') begin with a complete oral closure like a stop and are released through a fricative constriction rather than an abrupt burst. This stop-fricative sequence functions as a single phonological unit."
+  },
+  {
+    q: "The alveolar ridge is the passive articulator involved in the production of sounds such as /t/, /d/, /s/, /z/, /n/, and /l/. It is located:",
+    opts: ["At the back of the soft palate","Between the upper teeth and the hard palate","At the glottis, between the vocal folds","On the lower lip"],
+    ans: 1,
+    expl: "The alveolar ridge is the bony ridge immediately behind the upper front teeth. It serves as the passive target for tongue-tip or tongue-blade contacts in English alveolar consonants, which collectively constitute the largest single place-of-articulation category in English."
+  },
+  {
+    q: "A diphthong is distinguished from a monophthong in that a diphthong involves:",
+    opts: ["Two consecutive vowels in adjacent syllables","A glide from one vowel position to another within a single syllable","A long vowel preceded by a consonant cluster","Two contiguous consonants in onset position"],
+    ans: 1,
+    expl: "A diphthong (e.g., /aɪ/ in 'sky', /eɪ/ in 'bait', /ɔɪ/ in 'boy') is a complex vowel nucleus in which the tongue glides from one articulatory position to another within a single syllabic unit. Monophthongs (e.g., /ɒ/ in 'pot') maintain a stable articulatory target throughout."
+  },
+  {
+    q: "Voiced sounds are produced when:",
+    opts: ["The velum is raised to block nasal airflow","The vocal folds adduct and vibrate due to the passing airstream","The oral cavity is completely closed","The larynx is lowered to extend the vocal tract"],
+    ans: 1,
+    expl: "Voiced sounds require the vocal folds (plicae vocales) to be adducted (drawn together) so that the airstream flowing from the lungs sets them into periodic vibration, producing the regular acoustic waveform perceived as voicing or phonation."
+  },
+  {
+    q: "The glottal stop /ʔ/—used in many languages and sometimes occurring in English utterance-medially—is produced at which place of articulation?",
+    opts: ["Bilabial","Velar","Glottal","Alveolar"],
+    ans: 2,
+    expl: "The glottal stop is produced by a complete closure at the glottis (between the vocal folds), followed by abrupt release. It occurs phonemically in languages like Arabic and Hawaiian, and allophonically in English (e.g., as a realization of /t/ in 'butter' in some dialects)."
+  },
+
+  // === PART X: ADVANCED SYNTAX & SENTENCE DIAGRAMMING ===
+  {
+    section: "Part X — Advanced Syntax & Sentence Diagramming",
+    q: "In Reed-Kellogg sentence diagramming, the subject is separated from the predicate verb by a vertical line that:",
+    opts: ["Extends below the horizontal baseline","Cuts through the baseline","Slants to the left like the subject complement marker","Is a dotted line, indicating a subordinate relationship"],
+    ans: 1,
+    expl: "In the Reed-Kellogg system, the subject-predicate boundary is marked by a vertical line that cuts entirely through the horizontal baseline. This vertical cut distinguishes the subject from the verb, whereas the direct object separator (a partial vertical line) does not cut through."
+  },
+  {
+    q: "In a Reed-Kellogg diagram, a subject complement (predicate adjective or predicate noun) following a linking verb is placed on the baseline after a line that:",
+    opts: ["Cuts vertically through the baseline","Slants to the left, back toward the subject","Slants to the right, away from the subject","Connects via a dotted line to the subject above the baseline"],
+    ans: 1,
+    expl: "The subject complement is placed on the horizontal line after a slanted line (/) that leans back toward the subject, visually indicating that the complement provides information about the subject rather than receiving the action of the verb."
+  },
+  {
+    q: "An appositive in a sentence diagram is represented by:",
+    opts: ["Being placed on a slanted line below the noun it renames","Being enclosed in parentheses immediately following the word it identifies on the main horizontal line","Being raised above the baseline on a pedestal-like structure","Being connected by a dotted line to the main subject position"],
+    ans: 1,
+    expl: "In Reed-Kellogg diagramming, appositives (noun phrases that rename adjacent nouns) are placed in parentheses on the same horizontal line, immediately after the noun they explain. Any modifiers of the appositive appear on diagonal lines beneath it."
+  },
+  {
+    q: "An adjective clause in a sentence diagram is placed:",
+    opts: ["On the same horizontal line as the main clause, after a slanted divider","On a separate horizontal line below the main clause, connected by a dashed line from the relative pronoun to the modified noun","Above the main clause on a raised platform","Inline within the main clause, enclosed in brackets"],
+    ans: 1,
+    expl: "Adjective (relative) clauses are diagrammed on separate horizontal lines beneath the main clause. A dashed line connects the relative pronoun (or subordinating conjunction) in the dependent clause to the antecedent noun in the main clause that the adjective clause modifies."
+  },
+  {
+    q: "A gerund functioning as the grammatical subject of a sentence is positioned in a Reed-Kellogg diagram:",
+    opts: ["On a slanted line below the verb","On a stepped (staircase) line above the main horizontal line, in the subject position","On the main horizontal line with a parenthetical marker","Connected by a dotted line to the predicate noun"],
+    ans: 1,
+    expl: "Gerunds are diagrammed on a stepped line (resembling a staircase) that positions the gerund phrase above the main baseline in the appropriate nominal function slot. As subjects, they occupy the stepped structure at the left end of the main horizontal line."
+  },
+  {
+    q: "The term 'participle' in grammar denotes a verb form that functions as:",
+    opts: ["A noun when preceded by 'to'","An adjective, modifying nouns and pronouns","An adverb, modifying verbs and adjectives","A conjunction, linking coordinate clauses"],
+    ans: 1,
+    expl: "Participles are non-finite verb forms used adjectivally. Present participles (-ing) and past participles (-ed/-en/irregular) can precede nouns ('the crying baby') or function in participial phrases ('Cleaning the attic, I found old baseball cards') to modify noun phrases."
+  },
+  {
+    q: "An infinitive phrase can function in three distinct grammatical roles. When the phrase 'to learn' serves as the subject in 'To learn is important,' it functions as a(n):",
+    opts: ["Adverb, modifying the adjective 'important'","Adjective, modifying an implied noun","Noun, serving as the grammatical subject of the sentence","Complement of the linking verb 'is'"],
+    ans: 2,
+    expl: "An infinitive phrase occupies a nominal position when it functions as a subject. 'To learn' is the grammatical subject of 'is important,' and the entire infinitive phrase is diagrammed on a modified prepositional-phrase structure raised above the baseline."
+  },
+  {
+    q: "A noun clause differs from a noun phrase in that a noun clause:",
+    opts: ["Can only function as a direct object","Contains a subject-verb relationship and functions as a nominal unit within the larger sentence","Functions exclusively as the grammatical subject","Is introduced only by relative pronouns"],
+    ans: 1,
+    expl: "Noun clauses (dependent clauses functioning as nouns) contain their own subject-predicate structure and can occupy any nominal position: subject ('What she said surprised me'), direct object ('I know that you're right'), or object of preposition ('Give it to whoever asks')."
+  },
+  {
+    q: "An adverb clause is always introduced by a subordinating conjunction and modifies:",
+    opts: ["Only the main verb of the independent clause","A verb, an adjective, or another adverb in the independent clause","Only adjectives within the main clause","Noun phrases that serve as direct objects"],
+    ans: 1,
+    expl: "Adverb clauses (adverbial subordinate clauses) can modify verbs ('He left because she asked'), adjectives ('She is taller than I expected'), or adverbs ('He ran faster than anyone thought possible'). They provide circumstantial information of time, reason, condition, concession, purpose, and manner."
+  },
+
+  // === PART XI: PHRASE STRUCTURE & SYNTAX ===
+  {
+    section: "Part XI — Phrase Structure & Syntax",
+    q: "In X-bar theory, the 'head' of a phrase is the morphosyntactic element that:",
+    opts: ["Bears the most semantic content in the phrase","Determines the categorical label of the phrase and its core grammatical properties","Appears first in the linear order of the phrase in all languages","Is the largest element within the phrase"],
+    ans: 1,
+    expl: "The head is the nucleus of the phrase, projecting the phrasal category. A noun is the head of an NP, a verb of a VP, an adjective of an AP, a preposition of a PP. The head determines agreement, case-assignment, and selectional properties of the phrase."
+  },
+  {
+    q: "In the noun phrase 'the extremely talented young professor from Oxford,' which word is the head?",
+    opts: ["extremely","talented","professor","Oxford"],
+    ans: 2,
+    expl: "'Professor' is the noun that serves as the syntactic and semantic center of the NP. All other elements—the article 'the,' the degree adverb 'extremely,' the participial adjective 'talented,' the adjective 'young,' and the PP 'from Oxford'—are specifiers or modifiers of the head noun."
+  },
+  {
+    q: "Pre-modifiers within a noun phrase precede the head noun and include which of the following?",
+    opts: ["Relative clauses and prepositional phrases following the noun","Articles, demonstratives, quantifiers, and prenominal adjectives","Predicate adjectives following linking verbs","Appositive noun phrases in parentheses"],
+    ans: 1,
+    expl: "Pre-modifiers are left-adjacent to the head noun: determiners (the, a), demonstratives (this, those), quantifiers (three, many), adjective sequences (beautiful old Italian). Post-modifiers follow the head: relative clauses (who arrived late), PPs (with a red hat), participial phrases."
+  },
+  {
+    q: "A prepositional phrase can function either as an adjective or as an adverb within a sentence. When it modifies a noun, it functions as a(n):",
+    opts: ["Adverbial modifier","Adjectival modifier (post-modifier)","Subject complement","Predicate adjunct"],
+    ans: 1,
+    expl: "PPs functioning adjectivally post-modify head nouns: 'the book on the shelf' (PP modifies 'book'). When they modify verbs or entire clauses (e.g., 'She arrived at noon'), they function adverbially. The head of the phrase being modified determines the PP's grammatical function."
+  },
+  {
+    q: "The fronting/topicalization test moves a syntactic constituent to the sentence-initial position. Which outcome demonstrates that 'at the park' is a constituent?",
+    opts: ["At the park she will meet the tall man. ✓","She at the park will meet the tall man. ✗","The park at she will meet the tall man. ✗","At she will meet the tall man the park. ✗"],
+    ans: 0,
+    expl: "When 'at the park' is topicalized to the sentence-initial position—'At the park she will meet the tall man'—the resulting sentence is grammatical, confirming that the PP is a unified constituent. Attempting to move sub-parts of the PP produces ungrammatical results."
+  },
+  {
+    q: "The coordination test determines constituency by attempting to conjoin two purported constituents with 'and' or 'or.' If coordination is grammatical, it confirms that:",
+    opts: ["Both conjoined units are of the same syntactic category and each is a constituent","The head of each conjunct is semantically compatible","The two units share the same thematic role","The conjoined units are both immediately dominated by the root node"],
+    ans: 0,
+    expl: "Coordination is category-sensitive: constituents can be conjoined only if they are of the same syntactic type (NP + NP, VP + VP, etc.) and each forms a genuine constituent. Ungrammatical coordination (e.g., ??'She and very quickly arrived') signals a mismatch or non-constituency."
+  },
+  {
+    q: "A complement within a phrase or clause is distinguished from an adjunct by the criterion that a complement is:",
+    opts: ["Optional and provides purely circumstantial information","Obligatory and semantically selected by the head—its omission produces ungrammaticality or significant semantic incompleteness","Always a nominal phrase","Introduced by a subordinating conjunction"],
+    ans: 1,
+    expl: "Complements are co-selected by the head and are typically obligatory ('She put the vase [on the table]'—PP is a required complement of 'put'). Adjuncts are not selected by the head and are optional; their omission leaves the core sentence intact ('She arrived [at noon]')."
+  },
+  {
+    q: "In transformational grammar, 'recursion' refers to the property whereby:",
+    opts: ["The same phonological rule applies repeatedly across syllable boundaries","A finite set of grammatical rules can be reapplied to their own output, generating infinitely embedded and novel sentence structures","Morphological processes apply cyclically to derived forms","Pragmatic inference is computed iteratively"],
+    ans: 1,
+    expl: "Recursion is the formal mechanism underlying linguistic productivity. Rules can embed their output within further applications of the same rule: NP → Det + N + (PP) → Det + N + (P + NP) → Det + N + (P + Det + N + (PP))… This recursive embedding can in principle generate infinitely long sentences."
+  },
+
+  // === PART XII: ADVANCED TOPICS ===
+  {
+    section: "Part XII — Advanced Topics & Applied Linguistics",
+    q: "The distinction between 'langue' and 'parole,' foundational to Saussurean structuralism, maps onto Chomsky's distinction between:",
+    opts: ["Performance and competence","Competence and performance","Deep structure and surface structure","Phonetics and phonology"],
+    ans: 1,
+    expl: "Saussure's langue (the abstract social system of language shared by a speech community) corresponds to Chomsky's competence (the idealized speaker-hearer's tacit knowledge of grammar). Saussure's parole (actual language use) corresponds to Chomsky's performance (actual language production and comprehension)."
+  },
+  {
+    q: "The Whorf-Sapir hypothesis (linguistic relativity) proposes that:",
+    opts: ["All human languages share a universal deep grammar","The structure of a language influences or determines the cognitive categories and worldview of its speakers","Language acquisition is driven entirely by innate biological structures","Languages are arbitrary systems with no connection to cognition"],
+    ans: 1,
+    expl: "Linguistic relativity (strong form: linguistic determinism; weak form: linguistic influence) holds that the lexical and grammatical structures of a language affect speakers' perception and categorization of reality. Whorf's analyses of Hopi and color terminology remain influential and contested."
+  },
+  {
+    q: "Code-switching is defined in sociolinguistics as:",
+    opts: ["The phonological reduction of unstressed syllables in rapid speech","The alternation between two or more languages or language varieties within a single communicative event or utterance","The process of borrowing morphemes from one language into another","The systematic application of prescriptive norms across all speech contexts"],
+    ans: 1,
+    expl: "Code-switching is a systematic, rule-governed bilingual competence phenomenon in which speakers alternate between languages at various linguistic levels (inter-sentential, intra-sentential, or tag-switching). It is distinct from code-mixing and reflects speakers' pragmatic, social, and expressive repertoire."
+  },
+  {
+    q: "A calque (loan translation) differs from a direct lexical borrowing in that a calque:",
+    opts: ["Adopts the phonological form of the source-language word wholesale","Translates each morphemic or semantic component of the foreign expression into the target language","Blends a borrowed element with a native morpheme","Creates a new word from the initial letters of the source phrase"],
+    ans: 1,
+    expl: "A calque translates constituent parts of a foreign compound or phrase into equivalent target-language elements: French gratte-ciel → English 'sky-scraper' (gratte = scratch/scrape; ciel = sky). It preserves the structural motivation of the source expression while replacing its phonological substance."
+  },
+  {
+    q: "The concept of 'morphological productivity' can be operationalized by examining the hapax legomena—words appearing only once—in a large corpus. A high hapax count for a given affix indicates:",
+    opts: ["That the affix is archaic and no longer in active use","That the affix is highly productive, as speakers continue to coin new words with it","That the affix attaches only to borrowed roots","That the affix has become semantically bleached"],
+    ans: 1,
+    expl: "Hapax legomena (words occurring only once in a corpus) are diagnostic of productive rules: productive affixes will yield many 'once-only' coinages as speakers innovate freely. Unproductive affixes produce few hapax legomena since no new words are being formed with them."
+  },
+  {
+    q: "The suffix '-ish' has undergone dramatic productivity expansion in contemporary English, now attaching to time expressions ('7-ish'), degree adjectives ('hungry-ish'), and even full propositions. This exemplifies which linguistic process?",
+    opts: ["Morphological blocking","Grammaticalization","Productivity expansion driven by analogy and reanalysis","Lexical diffusion"],
+    ans: 2,
+    expl: "The modern '-ish' explosion reflects productivity expansion: originally limited to forming demonymic adjectives (Swedish-ish) and softened adjectives (boyish), the suffix has been reanalyzed as a general approximation marker and extended by analogy to novel bases of any category."
+  },
+  {
+    q: "In discourse analysis, cohesion refers to the linguistic mechanisms that:",
+    opts: ["Ensure all sentences in a text are grammatically well-formed","Create textual unity by linking clauses and sentences through reference, substitution, ellipsis, conjunction, and lexical cohesion","Regulate the pragmatic interpretation of indirect speech acts","Govern the alternation of speaking turns in conversation"],
+    ans: 1,
+    expl: "Cohesion (Halliday & Hasan 1976) encompasses the grammatical and lexical resources that tie together the fabric of discourse: pronominal reference (anaphora, cataphora), substitution, ellipsis, conjunctive relations (moreover, however), and lexical chains (reiteration, collocation)."
+  },
+  {
+    q: "The study of how linguistic choices vary systematically according to social factors—such as age, gender, ethnicity, and socioeconomic class—belongs to which sub-field of linguistics?",
+    opts: ["Psycholinguistics","Historical linguistics","Sociolinguistics","Computational linguistics"],
+    ans: 2,
+    expl: "Sociolinguistics investigates the relationship between language and social structure. Key figures include William Labov, whose studies of phonological variation in New York City demonstrated systematic co-variation between linguistic variables and social parameters such as prestige and formality."
+  },
+  {
+    q: "Which of the following is a correct representation of the passive construction of 'She has written a letter' in the present perfect tense?",
+    opts: ["A letter is written by her.","A letter has been written by her.","A letter was written by her.","A letter will be written by her."],
+    ans: 1,
+    expl: "Present perfect passive construction follows the rule: Object + has/have + been + past participle + by + Subject. 'She has written a letter' → 'A letter has been written by her.' The auxiliary sequence 'has been + V3' marks both perfect aspect and passive voice."
+  },
+  {
+    q: "Which of the following minimal pairs demonstrates a contrast in the manner of articulation while maintaining the same place of articulation?",
+    opts: ["pin / bin (voicing difference, bilabial)","pin / tin (place difference)","sin / shin (place difference, fricatives)","vine / wine (place difference)"],
+    ans: 0,
+    expl: "Actually, pin/bin demonstrates a voicing contrast at the same bilabial place and stop manner. For a manner contrast at the same place: 'bat' /bæt/ vs. 'mat' /mæt/ contrasts a stop [b] vs. nasal [m], both bilabial. 'Pin/bin' contrasts voicing while 'sin/shin' contrasts place of fricatives."
+  },
+
+  // === CONTINUATION: MORE QUESTIONS ===
+  {
+    section: "Part XIII — Phonological Processes (Continued)",
+    q: "In the phonological process of 'stopping,' children replace fricatives and affricates with stop consonants. Which example correctly illustrates this process?",
+    opts: ["'wamp' for 'lamp' (gliding)","'tup' for 'cup' (fronting)","'tun' for 'sun' (stopping of /s/ → /t/)","'top' for 'stop' (cluster reduction)"],
+    ans: 2,
+    expl: "Stopping replaces a fricative (/s/) or affricate with a stop consonant. 'Tun' for 'sun' replaces the alveolar fricative /s/ with the alveolar stop /t/. This reduces articulatory complexity by eliminating the turbulent frication in favor of a simple oral closure and release."
+  },
+  {
+    q: "Which of the following is an example of regressive assimilation?",
+    opts: ["fruitcake /fruːtkeɪk/ → [fruːkkeɪk] (t assimilates to following k)","progressive assimilation where /n/ affects a following consonant","a lateral release of /t/ before /l/","the vowel lengthening before voiced consonants"],
+    ans: 0,
+    expl: "Regressive assimilation is right-to-left: a following sound influences a preceding one. In 'fruitcake,' the /t/ assimilates to the place of the following /k/, becoming [k]. The change moves 'backwards' (right to left) as the velar /k/ imposes its place features on the preceding /t/."
+  },
+  {
+    q: "The process of nasalization as a phonological rule refers to:",
+    opts: ["The deletion of nasal consonants in word-final position","The assimilation of a vowel to nasal features of an adjacent nasal consonant","The substitution of stops for nasals in child phonology","The insertion of a nasal consonant between two vowels"],
+    ans: 1,
+    expl: "Nasalization in English is an automatic assimilation rule: vowels preceding nasal consonants acquire the [+nasal] feature, producing nasalized vowel allophones. This is predictable complementary distribution—nasalized vowels occur before nasals, oral vowels elsewhere."
+  },
+  {
+    q: "Geminate consonants—twin sounds—arise in connected speech when:",
+    opts: ["A fricative is deleted at a word boundary","Identical consonant sounds at a word boundary fuse into a prolonged single consonant","A vowel is inserted between two consonants to break a cluster","A nasal consonant assimilates to a following stop"],
+    ans: 1,
+    expl: "Geminates result from the abutment of two identical consonant sounds at word or morpheme boundaries (e.g., 'social life' → [soʊʃəlaɪf]; 'pet turtle' → [pəˈtɜːtl̩]). The two occurrences of the consonant merge into an elongated single segment, though their duration is extended."
+  },
+  {
+    q: "Primary word stress in English two-syllable nouns typically falls on which syllable?",
+    opts: ["The second (ultimate) syllable","The first (initial) syllable","Varies entirely without any discernible pattern","The penultimate syllable of the derived form"],
+    ans: 1,
+    expl: "In English, the majority of disyllabic nouns bear stress on the first syllable (ˈCLImate, ˈKNOWledge, ˈFUture). This initial-stress default contrasts with verb patterns, where final syllable stress is more common in matched noun-verb pairs (ˈREcord (n) vs. reˈCORD (v))."
+  },
+  {
+    q: "Sentence stress places emphasis on certain words within an utterance. Words that typically receive primary stress in a declarative sentence are:",
+    opts: ["Prepositions, articles, and auxiliary verbs (structure words)","Nouns, main verbs, adjectives, and adverbs (content words)","Personal pronouns and conjunctions","Complementizers and modals"],
+    ans: 1,
+    expl: "Content words—those carrying lexical and propositional meaning (nouns, main verbs, adjectives, adverbs, demonstratives)—receive stress in neutral declarative sentences. Function/structure words (articles, prepositions, conjunctions, auxiliary verbs) are typically reduced and unstressed."
+  },
+  {
+    q: "Rising intonation at the end of a declarative sentence in English most commonly signals:",
+    opts: ["Definitive assertion with high confidence","A question, a request for confirmation, or an expression of incompleteness/uncertainty","An imperative directive","Strong emotional emphasis on the proposition"],
+    ans: 1,
+    expl: "Final-rising intonation on declarative sentences often encodes 'continuation,' uncertainty, or—in yes/no questions—a request for confirmation from the interlocutor. In some sociolects (e.g., High Rising Terminal in Australian English), it can also function as a discourse management strategy."
+  },
+  {
+    q: "The attitudinal function of intonation refers to its role in:",
+    opts: ["Signaling whether an utterance is a question or a statement","Highlighting the nuclear accent of a sentence","Conveying the speaker's emotional state, attitude, or evaluation toward the propositional content","Separating phrases and clauses for ease of grammatical parsing"],
+    ans: 2,
+    expl: "One of the four functions of intonation (attitudinal, accentual, grammatical, discourse) is attitudinal: the same propositional content can express different emotions (enthusiasm, sarcasm, reservation, surprise) depending on the pitch contour employed."
+  },
+  {
+    q: "In the IPA, the symbol /ʃ/ represents the sound found in English words such as 'ship' and 'she.' This consonant is articulatorily classified as:",
+    opts: ["A voiced alveolar fricative","A voiceless postalveolar fricative","A voiced velar fricative","A voiceless palatal affricate"],
+    ans: 1,
+    expl: "/ʃ/ is a voiceless postalveolar (or palato-alveolar) fricative. It is produced with the tongue blade raised toward the postalveolar region (between the alveolar ridge and the hard palate), creating turbulent frication without vocal fold vibration."
+  },
+  {
+    q: "Which IPA symbol represents the initial consonant in the English word 'then,' distinguished from the initial consonant in 'thin'?",
+    opts: ["/θ/ voiced dental fricative","/ð/ voiced dental fricative","/θ/ voiceless dental fricative","/d/ voiced alveolar stop"],
+    ans: 1,
+    expl: "/ð/ (as in 'then,' 'this,' 'the') is the voiced dental fricative—the tongue approaches the upper teeth while the vocal folds vibrate. It contrasts with the voiceless /θ/ (as in 'thin,' 'think'), where the same dental configuration is produced without voicing."
+  },
+  {
+    q: "The concept of a 'phonological rule' in generative phonology describes:",
+    opts: ["A prescriptive guideline for correct pronunciation","A formal statement mapping an underlying phoneme to its surface phonetic realizations in specific environments","A description of dialect variation across social groups","A computational algorithm for speech synthesis"],
+    ans: 1,
+    expl: "Phonological rules in generative phonology formally encode the predictable alternations between underlying representations and surface phonetic forms. They are stated in terms of features, environments, and structural changes: 'A→B / _C' reads 'A becomes B when immediately followed by C.'"
+  },
+  {
+    q: "Which statement about the English vowel /æ/ (as in 'pat') is accurate?",
+    opts: ["It is a high front unrounded vowel","It is a near-open front unrounded vowel, lower and more open than /e/","It is a mid-central vowel (schwa)","It is a back rounded vowel"],
+    ans: 1,
+    expl: "/æ/ is classified as a near-open (low-mid) front unrounded vowel. It is produced with the tongue positioned frontward in the oral cavity and relatively low, with the jaw dropped more than for /e/ but less than for the open /a/. It appears in English words like 'cat,' 'man,' 'hand.'"
+  },
+  {
+    q: "In the IPA chart, vowels are classified along two primary parameters. These are:",
+    opts: ["Voicing and nasality","Tongue height (open/close) and tongue backness (front/back/central)","Aspiration and length","Syllabicity and stress"],
+    ans: 1,
+    expl: "The IPA vowel quadrilateral plots vowels on two axes: vertical (tongue height: close, close-mid, open-mid, open) and horizontal (tongue backness: front, central, back). A third dimension—lip rounding—distinguishes paired vowels at the same height-backness position."
+  },
+  {
+    q: "The term 'phoneme' is formally defined as:",
+    opts: ["The smallest phonetically distinct unit in a language","The abstract contrastive unit in the phonological system of a language whose substitution can change lexical meaning","Any speech sound produced by human vocal organs","The phonetic realization of an underlying segment in a specific context"],
+    ans: 1,
+    expl: "A phoneme is a theoretical abstraction—a mental category of sounds that are contrastive in a given language. Two sounds are allophones of the same phoneme if they are predictably distributed (complementary distribution) or freely varying; they are distinct phonemes if they distinguish meaning in minimal pairs."
+  },
+  {
+    q: "Underlying phoneme representations are typically enclosed in slashes, while surface phonetic representations are enclosed in square brackets. The notation /kæt/ refers to:",
+    opts: ["The phonetic, articulatory realization of the word 'cat'","The abstract phonological (underlying) representation of the word 'cat'","The orthographic spelling of the word 'cat'","The morphophonological alternation of 'cat' in inflected forms"],
+    ans: 1,
+    expl: "Conventionally, slashes /…/ enclose phonemic/underlying representations, while square brackets […] enclose phonetic/surface representations. /kæt/ is the phonological representation of 'cat,' specifying the underlying segments; [kʰæt] would be the phonetic representation, showing aspiration of the initial stop."
+  },
+  {
+    q: "The distinction between 'place assimilation' and 'manner assimilation' in phonology lies in:",
+    opts: ["Whether the assimilation is progressive or regressive","Whether the assimilating feature is the place of articulation (where sound is made) or the manner of articulation (how sound is made)","Whether the assimilation is complete (total) or partial","Whether the assimilation occurs within a word or across word boundaries"],
+    ans: 1,
+    expl: "Place assimilation changes where a sound is produced (e.g., /t/ becoming bilabial before /p/: 'hat maker' → 'hap maker'). Manner assimilation changes how a sound is produced (e.g., a stop becoming a nasal or fricative). These are distinct phonological processes targeting different feature classes."
+  },
+  {
+    q: "The phonological phenomenon where /r/ is pronounced in non-rhotic British English (Received Pronunciation) before a vowel-initial word—as in 'here are'—but not before consonants—as in 'here'—is termed:",
+    opts: ["Intrusive /r/","Linking /r/","Tapped /r/","Rhotic spreading"],
+    ans: 1,
+    expl: "Linking /r/ occurs when a word spelled with final <r> is followed by a vowel-initial word. In non-rhotic accents, /r/ is not pronounced before consonants or pauses (non-prevocalic), but is 'linked' to a following vowel: 'far away' /fɑː r əˈweɪ/. This distinguishes it from intrusive /r/, which lacks orthographic /r/."
+  },
+  {
+    q: "The English syllable structure constraint that prohibits /h/, /j/, /w/, /b/, and /r/ in coda position exemplifies which linguistic principle?",
+    opts: ["The obligatory contour principle","Phonotactic constraints governing permissible coda positions","The principle of structural analogy","The maximal onset principle"],
+    ans: 1,
+    expl: "Phonotactics specifies language-particular restrictions on the distribution of phonemes in syllable positions. English phonotactics prohibits certain consonants—including /h/, /j/, /w/—from occupying the coda (post-nuclear) position of a syllable, a constraint learned implicitly during acquisition."
+  },
+  {
+    q: "The maximal onset principle in syllabification states that when assigning consonants to syllable boundaries, preference is given to:",
+    opts: ["Maximizing the number of consonants in the coda","Assigning as many consonants as phonotactically possible to the onset of the following syllable","Distributing consonants equally between the coda of one syllable and onset of the next","Preserving morphological boundaries over phonological parsing"],
+    ans: 1,
+    expl: "The maximal onset principle (a universal syllabification preference) assigns consonants to onsets rather than codas when both are phonotactically possible. In 'extra,' /k/ is assigned to the onset of the second syllable, yielding [ɛk.strə] rather than [ɛks.trə], because /kstr/ is a permissible onset cluster."
+  },
+  {
+    q: "The historical origin of English third-person plural pronouns (they/them/their) is traced to:",
+    opts: ["Old English hie/heom, which were retained throughout","Old Norse thei/theim, borrowed during the Middle English period through Viking influence","Latin illi/eos, adopted during the Norman conquest","Proto-Germanic forms that survived unchanged from Old English"],
+    ans: 1,
+    expl: "Old English third-person plurals (hie, heom, heora) were frequently confused with singular forms due to phonological convergence. During the Middle English period, Old Norse equivalents (thei, theim, theira) were borrowed from Scandinavian settlers, eventually displacing the native forms to yield modern 'they/them/their.'"
+  },
+  {
+    q: "The morphological term 'declension' specifically refers to:",
+    opts: ["The inflectional paradigm of verbs expressing tense, aspect, and mood","The paradigm of nominal inflections expressing number, case, and gender","The derivational processes by which new nouns are formed","The prosodic patterns governing noun stress placement"],
+    ans: 1,
+    expl: "Declension (from Latin declinare, 'to bend') refers to the full set of inflected forms of a noun, pronoun, adjective, or article expressing grammatical categories such as case, number, and gender. It contrasts with conjugation, which pertains to the inflectional paradigm of verbs."
+  },
+  {
+    q: "In the analysis of sentence patterns, an indirect object typically indicates:",
+    opts: ["The entity directly receiving or affected by the action of the verb","The entity to or for whom the action is performed (the beneficiary or goal)","The entity responsible for initiating the action","The entity as a result of whose condition the action occurs"],
+    ans: 1,
+    expl: "The indirect object (IO) marks the recipient, beneficiary, or goal of an action—the entity that ultimately possesses or benefits from the direct object: 'She gave him a book' (him = IO, beneficiary; book = DO, patient). In the dative shift alternation, 'She gave a book to him,' the IO appears as a PP."
+  },
+  {
+    q: "Question formation using a wh-word requires the wh-phrase to move to the front of the sentence. In 'What is he eating?', the wh-movement and auxiliary inversion have produced which transformation of the deep-structure?",
+    opts: ["He is eating → Is he eating what → What is he eating","He eat what → What he eat → What is he eating (with do-support)","He is eating something → He is eating what → What is he eating","What is eating him → What is he eating (with passivization)"],
+    ans: 2,
+    expl: "Wh-questions involve two operations: (1) wh-movement—the wh-phrase 'what' moves from its object position to Spec-CP (front of the sentence), leaving a trace; (2) subject-auxiliary inversion—the auxiliary 'is' inverts with the subject 'he.' Deep structure: 'He is eating what' → Surface: 'What is he eating?'"
+  },
+  {
+    q: "The distinction between 'content words' and 'structure (function) words' in English is relevant to both sentence stress and lexical analysis. Which option accurately classifies a pair as one of each?",
+    opts: ["'quickly' (structure word) and 'the' (content word)","'happiness' (content word) and 'although' (structure word)","'run' (structure word) and 'because' (content word)","'very' (content word) and 'professor' (structure word)"],
+    ans: 1,
+    expl: "'Happiness' is a content word—a lexical noun carrying propositional meaning. 'Although' is a structure (function) word—a subordinating conjunction that indicates grammatical relationships without contributing independent lexical content. Content words bear primary stress; function words are typically reduced."
+  },
+  {
+    q: "In traditional grammar, the term 'predicate nominative' refers to a noun or noun phrase that:",
+    opts: ["Follows a transitive verb and receives its action","Follows a linking verb and renames or identifies the subject","Precedes the subject in inverted sentence constructions","Functions as the indirect object in double-object constructions"],
+    ans: 1,
+    expl: "A predicate nominative (or predicate noun/nominal) is a subject complement that is a noun phrase. It follows a copular/linking verb and coreferentially identifies the subject: 'The suspect is a local doctor' ('a local doctor' renames 'the suspect'). It is in the nominative case in languages with case marking."
+  },
+  {
+    q: "The morphological process of 'conversion' (zero derivation) is productively illustrated in contemporary English by the verbification of proper nouns. Which example demonstrates this?",
+    opts: ["She is happy about the news (adjective use)","Can you Google that for me? (verb from proper noun)","The running water (participial adjective)","The man's coat (genitive clitic)"],
+    ans: 1,
+    expl: "'To google' exemplifies zero derivation: the proper noun 'Google' has been converted to a verb meaning 'to search using Google (or any search engine)' without any overt morphological change. Similarly: 'to DM,' 'to Zoom,' 'to Uber,' reflecting the high productivity of verbification in contemporary English."
+  },
+  {
+    q: "Formal semantics models linguistic meaning using tools from mathematical logic. The semantic principle that specifies how the meaning of a complex expression is determined by the meanings of its constituents and the rules for combining them is called:",
+    opts: ["The Sapir-Whorf hypothesis","The principle of compositionality (Frege's principle)","The cooperative principle","The binding theory"],
+    ans: 1,
+    expl: "The compositionality principle (attributed to Frege) states: 'The meaning of a whole is a function of the meanings of its parts and the manner of their syntactic combination.' This principle underlies formal semantic theories and explains how finite vocabulary generates infinite sentence meanings."
+  },
+  {
+    q: "In pragmatics, H.P. Grice proposed that successful communication relies on interlocutors observing or flouting four maxims. Which set correctly represents Grice's four maxims of conversation?",
+    opts: ["Quantity, Quality, Relation, Manner","Sincerity, Relevance, Brevity, Precision","Clarity, Truth, Relevance, Politeness","Completeness, Accuracy, Concision, Appropriateness"],
+    ans: 0,
+    expl: "Grice's four conversational maxims: Quantity (be as informative as required, not more), Quality (be truthful, do not say what you believe false), Relation/Relevance (be relevant), Manner (be clear, brief, orderly, avoid ambiguity). Flouting these maxims generates conversational implicature."
+  },
+  {
+    q: "A speech act, in Austin and Searle's framework, comprises three simultaneous acts. The illocutionary act refers to:",
+    opts: ["The physical act of producing sounds","The social/communicative purpose performed by the utterance—what the speaker is doing in saying something (promising, requesting, asserting, etc.)","The effect produced in the listener by the utterance","The referential meaning of the words used"],
+    ans: 1,
+    expl: "Austin distinguished the locutionary act (saying something with meaning), the illocutionary act (the social action performed: promising, warning, apologizing, questioning), and the perlocutionary act (the effect on the listener). Speech act theory revolutionized the understanding of utterances as actions, not merely propositions."
+  },
+  {
+    q: "The phenomenon of 'presupposition' in semantics refers to:",
+    opts: ["The logical entailment that follows from the truth of an assertion","The background assumption implicitly taken for granted by both speaker and hearer for an utterance to be felicitous","The speaker's hedging of their commitment to the truth of a proposition","The pragmatic inference that a listener draws from a flout of the maxim of quantity"],
+    ans: 1,
+    expl: "Presuppositions are background conditions that an utterance takes for granted. 'Have you stopped cheating?' presupposes 'You have been cheating.' Unlike entailments, presuppositions survive negation: 'I haven't stopped cheating' still presupposes prior cheating—making them 'defeasible' but robust background beliefs."
+  },
+  {
+    q: "Historical linguistics employs the comparative method to reconstruct proto-languages. This method works by:",
+    opts: ["Analyzing internal borrowings within a single language at a single time period","Systematically comparing cognates across related languages to infer regular sound correspondences and reconstruct ancestral forms","Using radiocarbon dating to determine the age of ancient texts","Applying transformational grammar to ancient texts to identify deep structures"],
+    ans: 1,
+    expl: "The comparative method systematically identifies cognates (words in related languages sharing a common origin) and finds regular phonological correspondences. By applying the neogrammarian principle that 'sound changes are regular without exception,' historical linguists reconstruct proto-language forms (e.g., Proto-Indo-European)."
+  },
+  {
+    q: "Panini, considered one of history's earliest linguists, produced a comprehensive grammatical description of Sanskrit that is notable for:",
+    opts: ["Its prescriptive condemnation of non-standard Sanskrit usage","Its extraordinarily concise and generative formalism, using metalinguistic notation to describe Sanskrit grammar with near-mathematical precision","Its focus on the semantic content of Sanskrit texts rather than structural properties","Its comparative analysis of Sanskrit and Classical Greek"],
+    ans: 1,
+    expl: "Panini's Ashtadhyayi (c. 4th century BCE) comprises approximately 4,000 sutras (rules) describing Sanskrit grammar with remarkable economy and generativity. It is widely regarded as the most sophisticated grammatical description produced in the ancient world and anticipated many concepts of modern linguistics."
+  },
+  {
+    q: "The term 'lexeme' is used in morphology to refer to:",
+    opts: ["A single inflected form of a word","The abstract unit representing a word's full paradigm of inflected forms and its associated semantic content","The morphological root stripped of all affixes","A free morpheme occurring in isolation"],
+    ans: 1,
+    expl: "A lexeme is the abstract lexical unit that unites all inflected forms of a word as a single dictionary entry. The lexeme WALK subsumes walks, walked, walking. It is represented in citation form (infinitive for verbs, singular nominative for nouns) and has a single semantic representation shared by all its forms."
+  },
+  {
+    q: "The concept of a 'morphological paradigm' refers to:",
+    opts: ["The set of phonological environments in which an allomorph occurs","The complete set of inflected forms of a lexeme organized according to grammatical categories such as tense, number, case, and person","The etymological history of a word's morphological components","The synchronic distribution of free and bound morphemes in a language"],
+    ans: 1,
+    expl: "A paradigm is the organized system of all grammatically distinct forms of a lexeme. The paradigm of the English verb WRITE includes: write, writes, wrote, written, writing. In highly inflected languages, nominal paradigms may include dozens of case/number combinations."
+  },
+  {
+    q: "The passive construction in English is syntactically constrained such that only which type of verb can undergo passivization?",
+    opts: ["Intransitive verbs with agentive subjects","Transitive and ditransitive verbs that select a direct object","Any verb that can appear in the progressive aspect","Linking verbs followed by subject complements"],
+    ans: 1,
+    expl: "Passivization requires a direct object to promote to subject position—consequently, only transitive and ditransitive verbs, which subcategorize for a direct object, can form passive sentences. Intransitive verbs ('She arrived') and copular verbs ('She seems happy') lack direct objects and cannot be passivized in standard English."
+  },
+  {
+    q: "In syntax, the term 'theta role' (or thematic role) refers to:",
+    opts: ["The syntactic position occupied by a constituent in a tree structure","The semantic role assigned by a predicate to its arguments—such as Agent, Patient, Theme, Goal, Location, Instrument","The phonological properties of function words in connected speech","The prosodic prominence assigned to arguments versus adjuncts"],
+    ans: 1,
+    expl: "Theta roles (from θ, theta) characterize the semantic relationship between a verb and its arguments. Key roles include Agent (volitional causer of an event), Patient/Theme (entity undergoing change of state or motion), Goal (endpoint of a movement/transfer), Source, Experiencer, and Instrument."
+  },
+  {
+    q: "Which type of morphological change is exemplified by the relationship between 'go' (present) and 'went' (past tense) in English?",
+    opts: ["Regular inflection via -ed suffixation","Umlaut (vowel mutation)","Suppletion—replacement of a base by a phonologically unrelated form","Reduplication"],
+    ans: 2,
+    expl: "Suppletion occurs when grammatically related forms are derived from entirely different roots. 'Went' derives from the Old English verb 'wendan' (to go/turn), not from 'go.' The past tense is suppletive because the form relationship is unpredictable from either stem. Other English examples: good/better/best, bad/worse/worst."
+  },
+  {
+    q: "The study of how languages change over time—including phonological shifts, grammatical restructuring, and lexical borrowing—is the domain of:",
+    opts: ["Sociolinguistics","Synchronic linguistics","Diachronic (historical) linguistics","Descriptive linguistics"],
+    ans: 2,
+    expl: "Diachronic linguistics (historical linguistics) examines language change over time: the Great Vowel Shift in English phonology, the loss of case morphology, the development of periphrastic tenses. It contrasts with synchronic linguistics, which analyzes a language at a single point in time."
+  },
+  {
+    q: "Grammaticalization is the process by which:",
+    opts: ["New words are borrowed from other languages","Full lexical items gradually acquire grammatical functions and their phonological substance is reduced—as when the verb 'go' becomes a future marker in 'going to'","Complex sentences are simplified through ellipsis and pronominalization","Morphological affixes are lost through language contact and simplification"],
+    ans: 1,
+    expl: "Grammaticalization traces the cline from lexical to grammatical meaning: lexical items become grammatical markers through semantic bleaching and phonological erosion. 'Going to' (spatial motion) → 'gonna' (future intention) is a canonical grammaticalization path observed across many languages."
+  },
+  {
+    q: "The 'cooperative principle' in Gricean pragmatics stipulates that in conversation, participants should:",
+    opts: ["Always be maximally polite and deferential to social hierarchy","Make their communicative contribution as required by the accepted purpose or direction of the talk exchange","Provide the maximum amount of information regardless of relevance","Follow prescriptive grammar rules at all times"],
+    ans: 1,
+    expl: "Grice's cooperative principle (1975) underlies his maxim theory: participants in cooperative conversation implicitly agree to make their contributions appropriately informative, true, relevant, and clear. Violations of this principle (flouts) generate conversational implicatures—inferences beyond literal meaning."
+  },
+  {
+    q: "The process by which morphemes borrowed from foreign languages combine with native morphemes to form new words is termed:",
+    opts: ["Direct borrowing","Loan translation (calque)","Loan blend","Compounding"],
+    ans: 2,
+    expl: "A loan blend combines a borrowed element with a native one: e.g., 'super' (Latin) + 'market' (English) → 'supermarket.' This hybrid formation contrasts with direct borrowing (adopting the foreign word wholesale) and calquing (translating each component into the target language)."
+  },
+  {
+    q: "The 'productivity' and 'potentiality' parameters used in evaluating morphological productivity are distinguished as follows:",
+    opts: ["Productivity measures available rule application; potentiality measures etymological transparency","Productivity measures how many words currently use the affix (historical record); potentiality measures how likely speakers are to coin new words with it (future applicability)","Productivity measures semantic generality; potentiality measures phonological compatibility","Productivity measures derivational transparency; potentiality measures inflectional regularity"],
+    ans: 1,
+    expl: "Productivity is retrospective—how many existing words attest a given morphological pattern (frequency in the lexicon). Potentiality is prospective—the likelihood that speakers will generate novel coinages using a rule. A pattern can be frequent (high productivity) but no longer innovative (low potentiality), like the -th suffix."
+  },
+  {
+    q: "In the context of subject-verb agreement, non-count nouns—such as 'education,' 'information,' and 'research'—require singular verbs because:",
+    opts: ["They are always used in formal registers","They are grammatically uncountable and denote undifferentiated mass or abstract concepts rather than discrete, enumerable units","They are borrowings from Latin and carry Latin singular agreement","They are proper nouns designating unique entities"],
+    ans: 1,
+    expl: "Non-count (mass) nouns denote substances or abstractions without natural boundaries—they cannot be enumerated directly. Because they lack a count/plural distinction, they take singular verbs. 'Information is crucial'—not 'informations are'—reflects the grammatically singular treatment of uncountable nouns."
+  },
+  {
+    q: "The linguistic concept of 'register' encompasses which of the following dimensions of language variation?",
+    opts: ["Only the vocabulary choices in a text","Vocabulary, grammatical structure, and phonological features that systematically co-vary according to social situation, medium, and communicative purpose","Only the formal/informal distinction in word choice","The dialect features associated with a speaker's geographical origin"],
+    ans: 1,
+    expl: "Register is a situationally-conditioned variety of language. It involves co-occurring choices at multiple linguistic levels—lexis, grammar, and phonology—that cluster together in specific communicative contexts (legal language, academic prose, casual conversation, religious ritual). Halliday analyzes register in terms of field, tenor, and mode."
+  },
+  {
+    q: "The concept of 'denotation' in semantics refers to:",
+    opts: ["The associative, connotative, or affective meaning a word carries beyond its literal reference","The objective, literal meaning or referential relationship between a word and the class of entities it designates","The meaning a word acquires in specific discourse contexts","The phonological form through which a concept is expressed"],
+    ans: 1,
+    expl: "Denotation is the extensional, literal meaning—the set of entities to which a term applies in the world. 'Snake' denotes the class of reptiles of the suborder Serpentes. Connotation refers to the evaluative, cultural, or emotional associations a word carries beyond its denotation (e.g., 'snake' may connote deceit or danger)."
+  },
+  {
+    q: "The distinction between synonymy and near-synonymy is important in lexical semantics. True (absolute) synonymy—two words that are interchangeable in all contexts—is:",
+    opts: ["Extremely common in all natural languages","Extremely rare or non-existent; most apparent synonyms differ in register, connotation, or collocational range","Restricted only to technical terminologies and proper names","A feature only of dead or archaic languages"],
+    ans: 1,
+    expl: "Absolute synonymy is theoretically possible but practically extremely rare. Near-synonyms like 'big/large' may appear interchangeable but diverge in collocational patterns, register, and pragmatic force. Efficient languages tend to maintain semantic distinctions between near-synonymous forms."
+  },
+  {
+    q: "In discourse analysis, anaphora is the process whereby a subsequent expression refers back to a previously introduced referent. 'John entered the room. He looked pale.' In this example, 'he' is:",
+    opts: ["A cataphoric reference (refers forward)","An anaphoric reference (refers back to 'John')","A deictic reference (points to someone in the physical environment)","A bridging reference (introduces a new but inferentially related referent)"],
+    ans: 1,
+    expl: "Anaphora is backward-pointing reference: the pronoun 'he' takes 'John' (introduced in the preceding sentence) as its antecedent. Anaphoric chains are the primary cohesive mechanism in extended discourse, maintaining reference to participants across sentence boundaries."
+  },
+  {
+    q: "The Paninian grammatical tradition is considered revolutionary because it produced a description of Sanskrit that:",
+    opts: ["Was exclusively prescriptive, codifying court Sanskrit for official use","Anticipated generative grammar by employing metalinguistic rules of extraordinary generativity and concision","Was the first attempt to write a grammar of any language","Focused solely on phonology, ignoring morphology and syntax"],
+    ans: 1,
+    expl: "Panini's Ashtadhyayi (c. 4th century BCE) is remarkable for its generative formalism—it uses abstract symbols, metarules, and ordered rules to derive the full range of grammatical Sanskrit forms with maximal economy. Modern computational linguists have noted its formal properties anticipate aspects of context-sensitive grammars."
+  },
+  {
+    q: "Which of the following sentences is an example of a compound-complex sentence?",
+    opts: ["The flowers are blooming.","I went to bed early because I was tired.","I drink green tea, but they drink coffee.","Once I heard the news, I called Nathan, and we made plans to celebrate."],
+    ans: 3,
+    expl: "A compound-complex sentence contains at least two independent clauses and at least one dependent clause. 'Once I heard the news' (dependent clause) + 'I called Nathan' (independent clause 1) + 'we made plans to celebrate' (independent clause 2) after the coordinating conjunction 'and.'"
+  },
+  {
+    q: "In X-bar theory, all phrases project a specifier, head, and complement. The specifier position for a noun phrase (NP) is most commonly occupied by:",
+    opts: ["The adjectival modifier","The determiner (article, demonstrative, or quantifier)","The head noun itself","The post-nominal PP modifier"],
+    ans: 1,
+    expl: "In standard X-bar structure, the specifier of DP/NP is occupied by determiners (the, a, this, three). The head N' (N-bar) consists of the noun plus its complements; the specifier is the outermost, highest modifier in the NP projection, typically realized as a determiner in English."
+  },
+  {
+    q: "A restrictive relative clause—as in 'The book that I borrowed was fascinating'—differs from a non-restrictive relative clause—as in 'The book, which I borrowed, was fascinating'—in that the restrictive clause:",
+    opts: ["Is always introduced by 'which' rather than 'that'","Provides essential identifying information that restricts the reference of the head noun to a specific subset","Is separated from the main clause by commas and can be removed without loss of essential meaning","Modifies the entire proposition of the main clause rather than a specific NP"],
+    ans: 1,
+    expl: "Restrictive relative clauses narrow or identify the referent of the head NP—they are semantically integral. Non-restrictive clauses add supplementary, parenthetical information about an already-identified referent and are set off by commas. The distinction correlates with 'that' (often restrictive) vs. 'which' (often non-restrictive in American English)."
+  },
+  {
+    q: "The notion of 'structural ambiguity'—as in the sentence 'I saw the man with the telescope'—arises from:",
+    opts: ["Lexical ambiguity of the word 'saw'","The fact that 'with the telescope' can be attached either to the VP (instrument of seeing) or to the NP 'the man' (modifier of the man)","The uncertainty about whether 'I' refers to a specific individual","A violation of phonological constraints on syllable structure"],
+    ans: 1,
+    expl: "Structural (or syntactic) ambiguity arises when a string is compatible with more than one constituent structure. 'I saw the man with the telescope' can mean 'I used a telescope to see the man' (PP attached to VP) or 'I saw the man who had the telescope' (PP attached to NP). The two readings correspond to distinct phrase structure trees."
+  },
+  {
+    q: "The term 'morphophonology' refers to the branch of linguistics that studies:",
+    opts: ["The interaction between morphological structure and phonological rules—particularly the phonological conditioning of allomorphic alternations","The universal phonological properties shared by all human languages","The relationship between orthographic representation and phonological form","The acoustic properties of morpheme boundaries"],
+    ans: 0,
+    expl: "Morphophonology (morphophonemics) investigates the phonological processes conditioned by morphological structure: how allomorphs are distributed (the English plural: /s/, /z/, /ɪz/), how affixation triggers phonological changes (e.g., stress shift in 'phóto → photógraphy'), and how morpheme boundaries affect phonological rules."
+  },
+  {
+    q: "The 'Great Vowel Shift' was a systematic set of phonological changes in English vowels that primarily occurred during which period?",
+    opts: ["The Old English period (c. 5th–11th centuries)","The Middle English period (approximately the 14th–17th centuries)","The Early Modern English period only (c. 16th century)","The Late Modern English period (18th–19th centuries)"],
+    ans: 1,
+    expl: "The Great Vowel Shift (c. 1400–1700) was a dramatic raising and diphthongization of Middle English long vowels that fundamentally restructured the English vowel system. It is largely responsible for the discrepancy between English spelling (reflecting pre-shift pronunciation) and modern spoken English."
+  },
+  {
+    q: "In language acquisition, the 'critical period hypothesis' proposes that:",
+    opts: ["Language learning is equally efficient at all ages given sufficient input and motivation","There is a biologically determined window of heightened language-learning capacity (approximately from birth to puberty) after which native-like acquisition becomes increasingly difficult","Phonological acquisition is complete by age three but syntactic acquisition continues throughout adolescence","First language acquisition is determined entirely by social reinforcement and imitation"],
+    ans: 1,
+    expl: "The critical period hypothesis (Lenneberg 1967) posits that first-language acquisition must occur within a sensitive developmental window to achieve native-like competence. Evidence from feral children, deaf children exposed to sign language late, and second-language accent acquisition all support the existence of sensitive periods."
+  },
+  {
+    q: "Deixis refers to linguistic expressions whose interpretation is anchored to the spatiotemporal and social context of utterance. Which category of deictic expression is illustrated by 'here,' 'there,' 'this,' and 'that'?",
+    opts: ["Person deixis (reference to participants in the speech event)","Place deixis (reference to spatial location relative to the deictic center)","Time deixis (reference to temporal relationship to the moment of utterance)","Discourse deixis (reference to portions of the discourse)"],
+    ans: 1,
+    expl: "Place (spatial) deixis anchors reference to location relative to the deictic center—typically the speaker's position. 'Here' (proximal to speaker), 'there' (distal from speaker), 'this' (proximal NP), 'that' (distal NP). Place deixis is part of the broader deictic system alongside person (I/you), time (now/then), and discourse deixis."
+  },
+  {
+    q: "Which of the following most accurately characterizes the 'Sapir-Whorf hypothesis' in its weaker (linguistic relativity) formulation?",
+    opts: ["Language completely determines thought; concepts unexpressible in a language are unthinkable by its speakers","The structural and lexical properties of a language may influence (not determine) the habitual cognitive categorizations and perceptions of its speakers","All languages encode the same conceptual distinctions due to universal cognitive architecture","Language and thought are entirely separate, parallel systems with no systematic influence on each other"],
+    ans: 1,
+    expl: "Linguistic relativity (weak Sapir-Whorf) holds that language influences (rather than rigidly determines) cognition—speakers of different languages may differ in habitual perceptual categorization. Research on color perception, spatial reference frames, and grammatical aspect has provided partial empirical support for the weak version."
+  },
+  {
+    q: "Sociolinguist William Labov's seminal studies demonstrated that phonological variation in speech communities is:",
+    opts: ["Random and entirely unpredictable at the individual level","Systematic and socially stratified, co-varying predictably with social variables such as formality of context and socioeconomic class","Exclusively determined by the geographical origin of speakers","A product of prescriptive education and formal instruction"],
+    ans: 1,
+    expl: "Labov's variationist sociolinguistics (e.g., his study of /r/ pronunciation in New York City department stores) demonstrated that phonological variation is not random but systematically conditioned by social parameters—class, age, style, gender—revealing that even 'free variation' is socially structured."
+  },
+  {
+    q: "The 'poverty of the stimulus' argument—a key support for the innateness of grammar—claims that:",
+    opts: ["Children in poverty-stricken environments have impoverished language input and thus slower acquisition","The linguistic data available to children during acquisition is insufficient to fully account for the abstract grammatical knowledge they acquire, implying an innate language faculty","Children acquire only those grammatical structures explicitly modeled by caregivers","The complexity of adult grammar is systematically withheld from children in child-directed speech (CDS)"],
+    ans: 1,
+    expl: "The poverty of the stimulus (Chomsky) argues that children acquire complex grammatical rules—including island constraints, long-distance dependencies, and structure-dependence—that are not explicitly exemplified or corrected in the input. This underdetermination supports the nativist claim that such knowledge is innately specified."
+  },
+  {
+    q: "Which of the following is the most accurate definition of 'morpheme' as used in contemporary linguistics?",
+    opts: ["The smallest syntactic unit that can stand alone in a sentence","The minimal linguistic unit that pairs phonological form with semantic content or grammatical function","Any sequence of sounds that recurs across lexical items","A syllable that bears primary stress in a polysyllabic word"],
+    ans: 1,
+    expl: "The morpheme is the fundamental unit of morphological analysis: the minimal sign uniting a form (signifier) with a meaning or grammatical function (signified). It may be free (can stand alone) or bound (must attach to a host). Morphemes are not necessarily single sounds or syllables—they are defined by the form-meaning correspondence."
+  },
+  {
+    q: "In TGG, the deletion transformation applied to imperative sentences removes which element from the underlying structure?",
+    opts: ["The main verb's direct object","The understood second-person subject 'you'","The sentence-initial complementizer","The passive auxiliary 'be'"],
+    ans: 1,
+    expl: "Imperatives ('Come here.') have an understood second-person subject—their deep structure contains 'You come here.' The deletion transformation removes the subject 'you' from the surface structure. This explains why imperatives are not subjectless at deep structure despite appearing so on the surface."
+  },
+  {
+    q: "The linguistic principle that every language is adequate for the communicative needs of its speakers—that no language is inherently primitive, inferior, or more complex than any other—is known as:",
+    opts: ["The linguistic relativity principle","The principle of linguistic equality (adequacy)","The cooperative principle","The arbitrariness principle"],
+    ans: 1,
+    expl: "The principle of linguistic equality (or linguistic adequacy) holds that all human languages are structurally complex, fully expressive systems, each adapted to the communicative and cognitive needs of its community. This foundational assumption of descriptive linguistics counters ethnocentric hierarchies of language."
+  },
+  {
+    q: "The linguistic term 'phonotactics' was first coined by which linguist in 1954?",
+    opts: ["Ferdinand de Saussure","Noam Chomsky","Robert P. Stockwell","Roman Jakobson"],
+    ans: 2,
+    expl: "The term 'phonotactics' was introduced by American linguist Robert P. Stockwell in 1954 to describe the systematic constraints on the sequential organization of phonemes within syllables and words in specific languages."
+  },
+  {
+    q: "In English, the progressive aspect (formed with BE + V-ing) encodes which primary temporal-aspectual meaning?",
+    opts: ["Completed actions in the past","Ongoing or temporally bounded events in progress at the reference time","Habitual or characteristic activities","Prospective actions immediately about to occur"],
+    ans: 1,
+    expl: "The progressive aspect in English (She is writing, He was sleeping) encodes the internal temporal structure of an event as ongoing—in progress, temporally bounded—at the reference time. It contrasts with the simple aspect, which presents events holistically without internal temporal subdivision."
+  },
+  {
+    q: "In morphological analysis, the 'root' of a word is defined as:",
+    opts: ["The first morpheme in the linear string of a complex word","The irreducible core morpheme carrying the fundamental semantic content of the word, from which all other forms are derived","The bound morpheme that attaches to the beginning of a base","The syllable that bears primary word stress"],
+    ans: 1,
+    expl: "The root is the base from which a word's forms are derived—it carries the core lexical meaning and cannot be further segmented into smaller meaningful units. For example, the root of 'unreliable' is 'rely'; affixes un-, -i, -able are added around this semantic core."
+  },
+  {
+    q: "The distinction between 'phoneme' and 'phone' in linguistic analysis is that a phone is:",
+    opts: ["An abstract psychological unit representing a sound category in a speaker's mental grammar","Any concrete phonetic realization of a speech sound, regardless of whether it is phonemically contrastive in the language","A minimal-pair-diagnostic unit distinguishing lexical meaning","The underlying representation stored in the lexicon"],
+    ans: 1,
+    expl: "A phone is a concrete, phonetically distinct speech sound as produced in actual utterances—it is the physical realization. Multiple phones can be allophones of the same phoneme (abstract, contrastive category) or distinct phonemes. Phonetic transcription (square brackets) records phones; phonological transcription (slashes) records phonemes."
+  },
+  {
+    q: "Which of the following exemplifies the morphological process of 'back-formation'?",
+    opts: ["happiness (from happy + -ness)","editor (from edit + -or)","edit (from the earlier noun 'editor,' with the apparent suffix removed)","toothbrush (tooth + brush)"],
+    ans: 2,
+    expl: "Back-formation creates a new word by removing a real or supposed affix from an existing word. 'Edit' was back-formed from 'editor'—speakers reanalyzed '-or' as an agentive suffix and stripped it to produce the 'base' verb. Other examples: laze (from lazy), intuit (from intuition), enthuse (from enthusiasm)."
+  },
+  {
+    q: "The term 'morphophoneme' refers to:",
+    opts: ["A phoneme that occurs exclusively in bound morphemes","An abstract underlying unit that represents an alternating set of phonemes whose distribution is conditioned by morphological and/or phonological environment","A morpheme that is realized by a single, invariant phoneme","The phonological form of a grammatical morpheme"],
+    ans: 1,
+    expl: "A morphophoneme (or archiphoneme in some traditions) is an abstract unit that neutralizes the distinction between phonemes in specific morphological contexts. It represents the set of allomorphs of a morpheme and the phonological rule that maps it to specific surface realizations."
+  },
+  {
+    q: "In the context of verb phrase syntax, a 'raising' construction—as in 'She seems to be tired'—is distinguished from a 'control' construction—as in 'She wants to be tired'—by the fact that in a raising construction:",
+    opts: ["The matrix subject is theta-marked by the matrix predicate as an Experiencer","The subject of the embedded clause has been raised to the matrix subject position and receives no theta role from the matrix predicate","The matrix and embedded subjects are obligatorily coreferential due to control","The embedded infinitive must be in the passive voice"],
+    ans: 1,
+    expl: "In raising predicates ('seem,' 'appear,' 'tend'), the matrix subject is the logical subject of the embedded predicate only—it is raised from the embedded subject position and receives no independent theta role from the matrix verb. In control predicates ('want,' 'try'), the matrix subject receives a theta role (Agent) from the matrix verb and controls PRO in the embedded clause."
+  },
+  {
+    q: "The phonological process of 'fronting' in child language acquisition involves:",
+    opts: ["Moving sentence-initial adverbs to post-verbal position","Replacing velar or palatal consonants (/k/, /g/, /ʃ/) with alveolar consonants (/t/, /d/, /s/)","Placing the primary stress on the initial syllable of all polysyllabic words","Deleting the final consonant of a syllable to simplify the coda"],
+    ans: 1,
+    expl: "Phonological fronting in child speech substitutes back-of-mouth consonants (velars: /k/, /g/; postalveolars: /ʃ/) with front-of-mouth (alveolar) equivalents: 'cup' → 'tup,' 'gone' → 'done.' This simplification reduces the articulatory complexity of targeting the posterior regions of the vocal tract."
+  },
+  {
+    q: "A 'zero morpheme' (or null morpheme) in morphological analysis is posited when:",
+    opts: ["A morpheme is phonologically reduced to a single phoneme","No phonological material is present but a grammatical distinction (such as singular/plural or present/past) is still encoded, as evidenced by inflectional paradigms","A morpheme appears only in formal written registers","A morpheme is borrowed from another language without phonological adaptation"],
+    ans: 1,
+    expl: "Zero morphemes (Ø) are abstract morphological units with no phonological realization but with grammatical meaning. English zero-plural nouns (sheep-sheep, fish-fish) posit a Ø-plural morpheme that marks plurality without overt affixation. Zero-past forms (cut-cut, put-put) similarly posit a Ø-past morpheme."
+  },
+  {
+    q: "The linguistic notion of 'markedness' in phonology proposes that within binary oppositions, one member (the marked term) is:",
+    opts: ["Always phonologically longer, more complex, or more restricted in distribution than the other (unmarked) term","Always the most frequent in conversational speech","Always acquired first by children in language acquisition","Always the form that appears in the citation form of the lexeme"],
+    ans: 0,
+    expl: "Markedness theory (Trubetzkoy, Jakobson) identifies an asymmetry within oppositions: the marked member is more restricted in distribution, more complex phonologically, less frequent, and acquired later. Voiced stops are marked relative to voiceless stops in many languages; this asymmetry manifests in cross-linguistic patterns and acquisition sequences."
+  },
+  {
+    q: "The concept of 'sprachbund' (language area or linguistic area) in typology refers to:",
+    opts: ["A group of languages descended from a common proto-language","A geographically contiguous group of structurally diverse languages that share certain linguistic features due to sustained contact, diffusion, and bilingualism rather than common ancestry","A dialect continuum where adjacent varieties are mutually intelligible but distant varieties are not","The standardized variety of a language imposed through education and media"],
+    ans: 1,
+    expl: "A sprachbund (German: 'language league') is a geographic area where genetically unrelated languages converge on structural features through prolonged contact. The Balkan sprachbund, for example, includes Greek, Bulgarian, Romanian, and Albanian—genetically diverse but sharing postposed articles, merged dative/genitive, and other features."
+  },
+  {
+    q: "In syntax, 'long-distance dependencies'—as illustrated by wh-questions and relative clauses—refer to the fact that:",
+    opts: ["Certain grammatical rules apply only to adjacent elements","A filler (wh-phrase) and its gap can be separated by an unbounded number of clause boundaries","The semantic interpretation of an argument is always determined by its surface syntactic position","Pronoun binding can only occur within the same clause"],
+    ans: 1,
+    expl: "Long-distance dependencies arise when a syntactic relationship is established between non-adjacent elements across clause boundaries: 'What do you think she said he believed [t] happened?' The wh-word 'what' is interpreted as the object of the most deeply embedded verb, despite the surface distance. This unbounded dependency is accounted for by movement operations in transformational grammar."
+  }
+];
+
+let answered = {};
+let revealed = false;
+
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  let currentSection = null;
+
+  QUESTIONS.forEach((item, idx) => {
+    if (item.section && item.section !== currentSection) {
+      currentSection = item.section;
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<span class="section-title">${currentSection}</span>`;
+      container.appendChild(div);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${idx}`;
+
+    const letters = ['A','B','C','D'];
+    const optsHtml = item.opts.map((opt, oi) => `
+      <li>
+        <label class="option-label" id="opt-${idx}-${oi}">
+          <input type="radio" name="q${idx}" value="${oi}" onchange="selectAnswer(${idx}, ${oi})">
+          <span class="option-letter">${letters[oi]}.</span>
+          <span>${opt}</span>
+        </label>
+      </li>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">No. ${idx + 1}</span>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <ul class="options">${optsHtml}</ul>
+      <div class="explanation-box" id="expl-${idx}">
+        <div class="expl-head">⬤ Rationale</div>
+        <div>${item.expl}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qIdx, oIdx) {
+  if (revealed) return;
+  answered[qIdx] = oIdx;
+
+  const opts = document.querySelectorAll(`[id^="opt-${qIdx}-"]`);
+  opts.forEach(o => o.classList.remove('selected'));
+  document.getElementById(`opt-${qIdx}-${oIdx}`).classList.add('selected');
+
+  const card = document.getElementById(`q-${qIdx}`);
+  card.classList.add('answered');
+
+  updateDashboard();
+}
+
+function updateDashboard() {
+  const cnt = Object.keys(answered).length;
+  document.getElementById('cnt-answered').textContent = cnt;
+  document.getElementById('prog-fill').style.width = (cnt / 150 * 100) + '%';
+  document.getElementById('prog-label').textContent = cnt + ' / 150 completed';
+}
+
+function submitExam() {
+  if (!revealed) {
+    revealed = true;
+
+    let correct = 0;
+    let wrong = 0;
+
+    QUESTIONS.forEach((item, idx) => {
+      const card = document.getElementById(`q-${idx}`);
+      card.classList.remove('answered');
+
+      const opts = document.querySelectorAll(`[id^="opt-${idx}-"]`);
+      opts.forEach(o => {
+        o.classList.add('disabled');
+        const radio = o.querySelector('input');
+        radio.disabled = true;
+      });
+
+      const correctEl = document.getElementById(`opt-${idx}-${item.ans}`);
+      if (correctEl) correctEl.classList.add('correct-ans');
+
+      document.getElementById(`expl-${idx}`).classList.add('visible');
+
+      if (answered[idx] !== undefined) {
+        if (answered[idx] === item.ans) {
+          correct++;
+          card.classList.add('revealed-correct');
+        } else {
+          wrong++;
+          card.classList.add('revealed-wrong');
+          const wrongEl = document.getElementById(`opt-${idx}-${answered[idx]}`);
+          if (wrongEl) wrongEl.classList.add('wrong-ans');
+        }
+      }
+    });
+
+    const unanswered = 150 - Object.keys(answered).length;
+    const pct = Math.round((correct / 150) * 100);
+
+    document.getElementById('cnt-correct').textContent = correct;
+    document.getElementById('cnt-wrong').textContent = wrong;
+    document.getElementById('res-correct').textContent = correct;
+    document.getElementById('res-wrong').textContent = wrong;
+    document.getElementById('res-unanswered').textContent = unanswered;
+    document.getElementById('res-pct').textContent = pct + '%';
+
+    let remark = '';
+    if (pct >= 90) remark = 'Exceptional command of linguistic theory and structure. A truly distinguished performance.';
+    else if (pct >= 80) remark = 'Proficient grasp of core concepts across all domains. A commendable result.';
+    else if (pct >= 70) remark = 'Satisfactory understanding of foundational material. Further review of advanced topics is advised.';
+    else if (pct >= 60) remark = 'A passing performance, though several conceptual domains warrant deeper study.';
+    else remark = 'Considerable review of all topics is recommended. Revisit the fundamentals with care.';
+    document.getElementById('res-remark').textContent = remark;
+
+    const panel = document.getElementById('result-panel');
+    panel.classList.add('visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function resetExam() {
+  answered = {};
+  revealed = false;
+  document.getElementById('result-panel').classList.remove('visible');
+  document.getElementById('questions-container').innerHTML = '';
+  document.getElementById('cnt-answered').textContent = '0';
+  document.getElementById('cnt-correct').textContent = '—';
+  document.getElementById('cnt-wrong').textContent = '—';
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('prog-label').textContent = '0 / 150 completed';
+  buildQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuestions();
+</script>
+</body>
+</html>
